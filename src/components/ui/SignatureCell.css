@@ -1,0 +1,36 @@
+.sigcell {
+  width: 100%;
+}
+
+.sigcell-trigger {
+  width: 100%;
+  min-height: 22px;
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sigcell-trigger:hover {
+  background: #f4f8fb;
+}
+
+.sigcell-img {
+  max-height: 20px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.sigcell-typed {
+  font-size: 11px;
+  color: #111;
+  font-style: italic;
+}
+
+.sigcell-empty {
+  font-size: 10px;
+  color: #8aa0b2;
+}

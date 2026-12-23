@@ -1,0 +1,36 @@
+.tt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.tt-page-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tt-page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f2a3d;
+}
+
+.tt-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tt-btn-primary {
+  background: #0f2a3d;
+  color: #ffffff;
+}
+
+.tt-btn-primary:hover {
+  background: #163a54;
+}
