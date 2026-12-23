@@ -17,6 +17,12 @@ import MovementsTab from '../modules/store/MovementsTab';
 import StoreRecordsTab from '../modules/store/StoreRecordsTab';
 import StoreRecordViewPage from '../modules/store/StoreRecordViewPage';
 import ProtectedRoute from '../modules/auth/ProtectedRoute';
+import SafetyInspectionPage from '../modules/safety-inspection/SafetyInspectionPage';
+
+// Inspection
+import SafetyInspectionRecordsPage from '../modules/safety-inspection/SafetyInspectionRecordsPage';
+import SafetyInspectionRecordViewPage from '../modules/safety-inspection/SafetyInspectionRecordViewPage';
+
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -53,6 +59,13 @@ export const router = createBrowserRouter([
           { path: 'records/:id', element: <StoreRecordViewPage /> },
         ],
       },
+
+      { path: 'safety-inspection', element: <SafetyInspectionPage /> },
+      { path: 'safety-inspection', element: <SafetyInspectionPage /> },
+      { path: 'safety-inspection/records', element: <SafetyInspectionRecordsPage /> },
+      { path: 'safety-inspection/records/:id', element: <SafetyInspectionRecordViewPage /> },
+
+
     ],
   },
 ]);

@@ -4,11 +4,18 @@ import './Sidebar.css';
 
 const links = [
   { to: '/dashboard', label: 'Dashboard', short: 'D' },
-  { to: '/toolbox-talk', label: 'TBT (F22)', short: 'F22' },
-  { to: '/site-induction', label: 'Site induction (F23)', short: 'F23' },
+  { to: '/toolbox-talk', label: 'TBT', short: 'F22' },
+  { to: '/site-induction', label: 'Site induction', short: 'F23' },
   { to: '/ppe-issue', label: 'PPE', short: 'F24' },
+
+  // Inspection
+  { to: '/safety-inspection', label: 'Safety inspection', short: 'F28' },
+
+
   // Stores
   { to: '/store', label: 'Store', short: 'ST' },
+
+  
 ];
 
 export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
