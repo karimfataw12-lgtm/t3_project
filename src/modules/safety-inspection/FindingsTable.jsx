@@ -1,3 +1,5 @@
+import EvidenceUpload from '../../components/ui/EvidenceUpload';
+import { uploadEvidence } from '../../lib/storage';
 import './FindingsTable.css';
 
 export default function FindingsTable({ rows, onChange }) {
@@ -21,6 +23,7 @@ export default function FindingsTable({ rows, onChange }) {
         immediate_action: '',
         owner_due_date: '',
         evidence_date_verifier: '',
+        evidence_urls: [],
       },
     ]);
   }
@@ -30,6 +33,17 @@ export default function FindingsTable({ rows, onChange }) {
       .filter((_, i) => i !== index)
       .map((r, i) => ({ ...r, row_no: i + 1 }));
     onChange(next);
+  }
+
+  async function addEvidence(index, files) {
+    const uploaded = await Promise.all(files.map((f) => uploadEvidence(f)));
+    const row = rows[index];
+    updateRow(index, 'evidence_urls')([...(row.evidence_urls || []), ...uploaded]);
+  }
+
+  function removeEvidence(index, url) {
+    const row = rows[index];
+    updateRow(index, 'evidence_urls')((row.evidence_urls || []).filter((x) => x !== url));
   }
 
   return (
@@ -87,6 +101,11 @@ export default function FindingsTable({ rows, onChange }) {
                   rows={2}
                   value={row.evidence_date_verifier}
                   onChange={(e) => updateRow(index, 'evidence_date_verifier')(e.target.value)}
+                />
+                <EvidenceUpload
+                  urls={row.evidence_urls || []}
+                  onAddFiles={(files) => addEvidence(index, files)}
+                  onRemoveUrl={(url) => removeEvidence(index, url)}
                 />
               </td>
               <td className="f28-col-tableaction no-print">

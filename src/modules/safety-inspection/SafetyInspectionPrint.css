@@ -262,4 +262,16 @@
   .toast-viewport {
     display: none !important;
   }
+
+  .f25v-evidence-img,
+  .f28v-evidence-img,
+  .f28v-row-evidence-img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .evu-add,
+  .evu-remove {
+    display: none !important;
+  }
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { uploadSignature } from '../../lib/storage';
+import { uploadSignature, uploadEvidence } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
+import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import ActionsTable from './ActionsTable';
 import SignOffSection from './SignOffSection';
 import './HazardReportForm.css';
@@ -58,6 +59,8 @@ export default function HazardReportForm() {
   const [form, setForm] = useState(EMPTY);
   const [actions, setActions] = useState([EMPTY_ROW(1), EMPTY_ROW(2)]);
   const [signatureFiles, setSignatureFiles] = useState({});
+  const [relatedEvidence, setRelatedEvidence] = useState([]);
+  const [closureEvidence, setClosureEvidence] = useState([]);
   const [saving, setSaving] = useState(false);
 
   function update(field) {
@@ -95,6 +98,8 @@ export default function HazardReportForm() {
           reported_by_signature_url: reportedUrl,
           safety_review_signature_url: safetyUrl,
           closeout_signature_url: closeoutUrl,
+          related_report_evidence: relatedEvidence,
+          outstanding_closure_evidence: closureEvidence,
         }])
         .select()
         .single();
@@ -122,6 +127,8 @@ export default function HazardReportForm() {
       setForm(EMPTY);
       setActions([EMPTY_ROW(1), EMPTY_ROW(2)]);
       setSignatureFiles({});
+      setRelatedEvidence([]);
+      setClosureEvidence([]);
     } catch (err) {
       toast.error('Save failed', err.message || 'Please try again.');
     } finally {
@@ -129,9 +136,26 @@ export default function HazardReportForm() {
     }
   }
 
+  async function handleAddRelated(files) {
+    try {
+      const uploaded = await Promise.all(files.map((f) => uploadEvidence(f)));
+      setRelatedEvidence((u) => [...u, ...uploaded]);
+    } catch (err) {
+      toast.error('Upload failed', err.message || 'Could not upload evidence.');
+    }
+  }
+
+  async function handleAddClosure(files) {
+    try {
+      const uploaded = await Promise.all(files.map((f) => uploadEvidence(f)));
+      setClosureEvidence((u) => [...u, ...uploaded]);
+    } catch (err) {
+      toast.error('Upload failed', err.message || 'Could not upload evidence.');
+    }
+  }
+
   return (
     <div className="f25-document">
-      {/* Header */}
       <header className="f25-header">
         <div className="f25-header-left">
           <img src="/images/dk_logo.jpg" alt="Company logo" className="f25-logo-img" />
@@ -147,7 +171,6 @@ export default function HazardReportForm() {
         Alert the site team first. Record what was observed and who will check the corrective action.
       </p>
 
-      {/* Row 1 */}
       <div className="f25-grid f25-grid-3">
         <div className="f25-box">
           <span className="f25-label">Record no.</span>
@@ -170,7 +193,6 @@ export default function HazardReportForm() {
         </div>
       </div>
 
-      {/* Row 2 — Report */}
       <div className="f25-scope-row">
         <span className="f25-scope-label">Report</span>
         <label className="f25-check">
@@ -199,7 +221,6 @@ export default function HazardReportForm() {
         )}
       </div>
 
-      {/* Row 3 */}
       <div className="f25-grid f25-grid-3">
         <div className="f25-box">
           <span className="f25-label">Exact location / activity</span>
@@ -215,7 +236,6 @@ export default function HazardReportForm() {
         </div>
       </div>
 
-      {/* Row 4 */}
       <div className="f25-grid f25-grid-2">
         <div className="f25-box f25-box-tall">
           <span className="f25-label">What happened or could have happened</span>
@@ -227,13 +247,11 @@ export default function HazardReportForm() {
         </div>
       </div>
 
-      {/* Actions table */}
       <section className="f25-section">
         <h2 className="f25-section-title">Actions to prevent a recurrence</h2>
         <ActionsTable rows={actions} onChange={setActions} />
       </section>
 
-      {/* Status row (single-select, checkbox visual) */}
       <div className="f25-scope-row">
         <span className="f25-scope-label">Status</span>
         {STATUS_OPTIONS.map((opt) => (
@@ -248,19 +266,27 @@ export default function HazardReportForm() {
         ))}
       </div>
 
-      {/* Row 6 */}
       <div className="f25-grid f25-grid-2">
         <div className="f25-box f25-box-tall">
           <span className="f25-label">Related report / photo ref.</span>
           <textarea className="f25-textarea" rows={3} value={form.related_report_ref} onChange={update('related_report_ref')} />
+          <EvidenceUpload
+            urls={relatedEvidence}
+            onAddFiles={handleAddRelated}
+            onRemoveUrl={(url) => setRelatedEvidence((u) => u.filter((x) => x !== url))}
+          />
         </div>
         <div className="f25-box f25-box-tall">
           <span className="f25-label">Outstanding action or closure evidence</span>
           <textarea className="f25-textarea" rows={3} value={form.outstanding_closure} onChange={update('outstanding_closure')} />
+          <EvidenceUpload
+            urls={closureEvidence}
+            onAddFiles={handleAddClosure}
+            onRemoveUrl={(url) => setClosureEvidence((u) => u.filter((x) => x !== url))}
+          />
         </div>
       </div>
 
-      {/* Sign-off */}
       <SignOffSection
         form={form}
         update={update}
@@ -268,7 +294,6 @@ export default function HazardReportForm() {
         setSignatureFiles={setSignatureFiles}
       />
 
-      {/* Footer */}
       <footer className="f25-footer">
         <div className="f25-footer-left">DKC / T3 / Rev 02</div>
         <div className="f25-footer-mid">DD/MM/YYYY</div>

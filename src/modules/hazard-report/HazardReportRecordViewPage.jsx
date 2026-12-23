@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { deleteSignatureByUrl } from '../../lib/storage';
+import {
+  deleteSignatureByUrl,
+  deleteEvidenceByUrl,
+  uploadSignature,
+  uploadEvidence,
+} from '../../lib/storage';
 import ConfirmModal from '../../components/ui/ConfirmModal';
+import SignatureCell from '../../components/ui/SignatureCell';
+import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import useToast from '../../components/ui/useToast';
 import './HazardReportRecordViewPage.css';
 import './HazardReportPrint.css';
@@ -14,6 +21,13 @@ const STATUS_LABELS = {
   closed: 'Closed',
 };
 
+const STATUS_OPTIONS = [
+  { value: 'open', label: 'Open' },
+  { value: 'escalated', label: 'Escalated' },
+  { value: 'awaiting', label: 'Awaiting verification' },
+  { value: 'closed', label: 'Closed' },
+];
+
 export default function HazardReportRecordViewPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -24,6 +38,15 @@ export default function HazardReportRecordViewPage() {
   const [error, setError] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  // Status update state
+  const [statusDraft, setStatusDraft] = useState('open');
+  const [closureSignature, setClosureSignature] = useState('');
+  const [closureSignatureFile, setClosureSignatureFile] = useState(null);
+  const [closureDate, setClosureDate] = useState('');
+  const [closureNameRole, setClosureNameRole] = useState('');
+  const [closureEvidence, setClosureEvidence] = useState([]);
+  const [savingStatus, setSavingStatus] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -48,6 +71,11 @@ export default function HazardReportRecordViewPage() {
 
       setReport(repData);
       setActions(actData || []);
+      setStatusDraft(repData.status || 'open');
+      setClosureSignature(repData.closeout_signature || '');
+      setClosureDate(repData.closeout_date || '');
+      setClosureNameRole(repData.closeout_name_role || '');
+      setClosureEvidence(repData.outstanding_closure_evidence || []);
       setLoading(false);
     }
     load();
@@ -60,13 +88,19 @@ export default function HazardReportRecordViewPage() {
   async function handleDelete() {
     setDeleting(true);
     try {
-      const urls = [
+      const sigUrls = [
         report.reported_by_signature_url,
         report.safety_review_signature_url,
         report.closeout_signature_url,
       ].filter(Boolean);
 
-      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
+      const evUrls = [
+        ...(report.related_report_evidence || []),
+        ...(report.outstanding_closure_evidence || []),
+      ].filter(Boolean);
+
+      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
+      await Promise.all(evUrls.map((u) => deleteEvidenceByUrl(u)));
 
       const { error: delError } = await supabase
         .from('hazard_reports')
@@ -75,12 +109,64 @@ export default function HazardReportRecordViewPage() {
 
       if (delError) throw delError;
 
-      toast.success('Record deleted', 'The report, actions, and signatures were removed.');
+      toast.success('Record deleted', 'The report, actions, signatures, and evidence were removed.');
       navigate('/hazard-report/records');
     } catch (err) {
       toast.error('Delete failed', err.message || 'Please try again.');
       setDeleting(false);
       setConfirmOpen(false);
+    }
+  }
+
+  async function handleSaveStatus() {
+    setSavingStatus(true);
+    try {
+      let closeoutSigUrl = report.closeout_signature_url;
+
+      if (closureSignatureFile) {
+        closeoutSigUrl = await uploadSignature(closureSignatureFile);
+      }
+
+      const { error: updateError } = await supabase
+        .from('hazard_reports')
+        .update({
+          status: statusDraft,
+          closeout_signature: closureSignature,
+          closeout_signature_url: closeoutSigUrl,
+          closeout_date: closureDate || null,
+          closeout_name_role: closureNameRole,
+          outstanding_closure_evidence: closureEvidence,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id);
+
+      if (updateError) throw updateError;
+
+      setReport((r) => ({
+        ...r,
+        status: statusDraft,
+        closeout_signature: closureSignature,
+        closeout_signature_url: closeoutSigUrl,
+        closeout_date: closureDate || null,
+        closeout_name_role: closureNameRole,
+        outstanding_closure_evidence: closureEvidence,
+      }));
+      setClosureSignatureFile(null);
+
+      toast.success('Status updated', `Record status set to ${STATUS_LABELS[statusDraft]}.`);
+    } catch (err) {
+      toast.error('Update failed', err.message || 'Please try again.');
+    } finally {
+      setSavingStatus(false);
+    }
+  }
+
+  async function handleAddClosureEvidence(files) {
+    try {
+      const uploaded = await Promise.all(files.map((f) => uploadEvidence(f)));
+      setClosureEvidence((u) => [...u, ...uploaded]);
+    } catch (err) {
+      toast.error('Upload failed', err.message || 'Could not upload evidence.');
     }
   }
 
@@ -97,6 +183,8 @@ export default function HazardReportRecordViewPage() {
 
   if (!report) return null;
 
+  const showClosureFields = statusDraft === 'awaiting' || statusDraft === 'closed';
+
   return (
     <div className="f25v-page">
       <div className="f25v-actions no-print">
@@ -107,6 +195,79 @@ export default function HazardReportRecordViewPage() {
           </button>
           <button className="f25v-btn f25v-btn-primary" onClick={handlePrint}>
             Download PDF
+          </button>
+        </div>
+      </div>
+
+      {/* Status update panel */}
+      <div className="f25v-status-panel no-print">
+        <div className="f25v-status-row">
+          <span className="f25v-status-label">Status</span>
+          <div className="f25v-status-options">
+            {STATUS_OPTIONS.map((opt) => (
+              <label className="f25v-status-option" key={opt.value}>
+                <input
+                  type="radio"
+                  name="status"
+                  checked={statusDraft === opt.value}
+                  onChange={() => setStatusDraft(opt.value)}
+                />
+                <span>{opt.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {showClosureFields && (
+          <div className="f25v-closure">
+            <div className="f25v-closure-col">
+              <span className="f25v-closure-label">Closure verified by</span>
+              <span className="f25v-closure-sub">Signature</span>
+              <SignatureCell
+                typed={closureSignature}
+                imageBlob={closureSignatureFile}
+                imageUrl={report.closeout_signature_url || ''}
+                onApply={(payload) => {
+                  setClosureSignature(payload.typed);
+                  setClosureSignatureFile(payload.blob);
+                }}
+              />
+              <span className="f25v-closure-sub">Name / role</span>
+              <input
+                className="f25v-closure-input"
+                value={closureNameRole}
+                onChange={(e) => setClosureNameRole(e.target.value)}
+              />
+              <span className="f25v-closure-sub">Date</span>
+              <input
+                className="f25v-closure-input"
+                type="date"
+                value={closureDate || ''}
+                onChange={(e) => setClosureDate(e.target.value)}
+              />
+            </div>
+
+            <div className="f25v-closure-col">
+              <span className="f25v-closure-label">Closure evidence</span>
+              <EvidenceUpload
+                urls={closureEvidence}
+                onAddFiles={handleAddClosureEvidence}
+                onRemoveUrl={(url) =>
+                  setClosureEvidence((u) => u.filter((x) => x !== url))
+                }
+              />
+            </div>
+          </div>
+        )}
+
+        <div className="f25v-status-actions">
+          <button
+            type="button"
+            className="f25v-btn f25v-btn-primary"
+            onClick={handleSaveStatus}
+            disabled={savingStatus}
+          >
+            {savingStatus ? 'Saving…' : 'Save status'}
           </button>
         </div>
       </div>
@@ -244,10 +405,24 @@ export default function HazardReportRecordViewPage() {
           <div className="f25-box f25-box-tall">
             <span className="f25-label">Related report / photo ref.</span>
             <div className="f25v-value f25v-multiline">{report.related_report_ref || ''}</div>
+            {report.related_report_evidence?.length > 0 && (
+              <div className="f25v-evidence">
+                {report.related_report_evidence.map((url) => (
+                  <img key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
+                ))}
+              </div>
+            )}
           </div>
           <div className="f25-box f25-box-tall">
             <span className="f25-label">Outstanding action or closure evidence</span>
             <div className="f25v-value f25v-multiline">{report.outstanding_closure || ''}</div>
+            {report.outstanding_closure_evidence?.length > 0 && (
+              <div className="f25v-evidence">
+                {report.outstanding_closure_evidence.map((url) => (
+                  <img key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -308,7 +483,7 @@ export default function HazardReportRecordViewPage() {
       <ConfirmModal
         open={confirmOpen}
         title="Delete this record?"
-        message="This will permanently remove the hazard report, all actions, and all signature images. This action cannot be undone."
+        message="This will permanently remove the hazard report, all actions, signatures, and evidence images. This action cannot be undone."
         confirmLabel="Delete record"
         loading={deleting}
         onConfirm={handleDelete}

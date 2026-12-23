@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { deleteSignatureByUrl } from '../../lib/storage';
+import { deleteSignatureByUrl, deleteEvidenceByUrl } from '../../lib/storage';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import useToast from '../../components/ui/useToast';
 import './SafetyInspectionRecordViewPage.css';
@@ -53,13 +53,19 @@ export default function SafetyInspectionRecordViewPage() {
   async function handleDelete() {
     setDeleting(true);
     try {
-      const urls = [
+      const sigUrls = [
         inspection.inspected_by_signature_url,
         inspection.supervisor_signature_url,
         inspection.closeout_signature_url,
       ].filter(Boolean);
 
-      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
+      const evUrls = [
+        ...(inspection.closed_items_evidence || []),
+        ...findings.flatMap((f) => f.evidence_urls || []),
+      ].filter(Boolean);
+
+      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
+      await Promise.all(evUrls.map((u) => deleteEvidenceByUrl(u)));
 
       const { error: delError } = await supabase
         .from('safety_inspections')
@@ -68,7 +74,7 @@ export default function SafetyInspectionRecordViewPage() {
 
       if (delError) throw delError;
 
-      toast.success('Record deleted', 'The inspection, findings, and signatures were removed.');
+      toast.success('Record deleted', 'The inspection, findings, signatures, and evidence were removed.');
       navigate('/safety-inspection/records');
     } catch (err) {
       toast.error('Delete failed', err.message || 'Please try again.');
@@ -208,7 +214,21 @@ export default function SafetyInspectionRecordViewPage() {
                     <td className="f28v-cell">{row.priority || ''}</td>
                     <td className="f28v-cell f28v-cell-multiline">{row.immediate_action || ''}</td>
                     <td className="f28v-cell f28v-cell-multiline">{row.owner_due_date || ''}</td>
-                    <td className="f28v-cell f28v-cell-multiline">{row.evidence_date_verifier || ''}</td>
+                    <td className="f28v-cell f28v-cell-multiline">
+                      {row.evidence_date_verifier || ''}
+                      {row.evidence_urls?.length > 0 && (
+                        <div className="f28v-evidence">
+                          {row.evidence_urls.map((url) => (
+                            <img
+                              key={url}
+                              src={url}
+                              alt="Evidence"
+                              className="f28v-row-evidence-img"
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 ))
               )}
@@ -237,6 +257,13 @@ export default function SafetyInspectionRecordViewPage() {
           <div className="f28-box f28-box-tall">
             <span className="f28-label">Closed items / evidence ref.</span>
             <div className="f28v-value f28v-multiline">{inspection.closed_items || ''}</div>
+            {inspection.closed_items_evidence?.length > 0 && (
+              <div className="f28v-evidence">
+                {inspection.closed_items_evidence.map((url) => (
+                  <img key={url} src={url} alt="Evidence" className="f28v-evidence-img" />
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
@@ -301,7 +328,7 @@ export default function SafetyInspectionRecordViewPage() {
       <ConfirmModal
         open={confirmOpen}
         title="Delete this record?"
-        message="This will permanently remove the safety inspection, all findings, and all signature images. This action cannot be undone."
+        message="This will permanently remove the safety inspection, findings, signatures, and evidence images. This action cannot be undone."
         confirmLabel="Delete record"
         loading={deleting}
         onConfirm={handleDelete}

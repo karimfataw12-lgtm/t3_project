@@ -158,3 +158,19 @@
   border-bottom: 1px solid #111;
   padding: 0 4px;
 }
+
+.f28v-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.f28v-evidence-img,
+.f28v-row-evidence-img {
+  width: 34px;
+  height: 34px;
+  object-fit: cover;
+  border: 1px solid #cfd8df;
+  border-radius: 4px;
+}

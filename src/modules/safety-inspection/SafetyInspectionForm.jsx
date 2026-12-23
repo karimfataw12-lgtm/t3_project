@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { uploadSignature } from '../../lib/storage';
+import { uploadSignature, uploadEvidence } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
+import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import FindingsTable from './FindingsTable';
 import SignOffSection from './SignOffSection';
 import './SafetyInspectionForm.css';
@@ -13,6 +14,7 @@ const EMPTY_ROW = (row_no) => ({
   immediate_action: '',
   owner_due_date: '',
   evidence_date_verifier: '',
+  evidence_urls: [],
 });
 
 const EMPTY = {
@@ -52,6 +54,7 @@ export default function SafetyInspectionForm() {
   const [form, setForm] = useState(EMPTY);
   const [findings, setFindings] = useState([EMPTY_ROW(1), EMPTY_ROW(2)]);
   const [signatureFiles, setSignatureFiles] = useState({});
+  const [closedEvidence, setClosedEvidence] = useState([]);
   const [saving, setSaving] = useState(false);
 
   function update(field) {
@@ -85,6 +88,7 @@ export default function SafetyInspectionForm() {
           inspected_by_signature_url: inspectedUrl,
           supervisor_signature_url: supervisorUrl,
           closeout_signature_url: closeoutUrl,
+          closed_items_evidence: closedEvidence,
           status: 'submitted',
         }])
         .select()
@@ -99,7 +103,8 @@ export default function SafetyInspectionForm() {
             r.priority ||
             r.immediate_action ||
             r.owner_due_date ||
-            r.evidence_date_verifier
+            r.evidence_date_verifier ||
+            (r.evidence_urls && r.evidence_urls.length)
         )
         .map((r) => ({ ...r, inspection_id: inspection.id }));
 
@@ -114,10 +119,20 @@ export default function SafetyInspectionForm() {
       setForm(EMPTY);
       setFindings([EMPTY_ROW(1), EMPTY_ROW(2)]);
       setSignatureFiles({});
+      setClosedEvidence([]);
     } catch (err) {
       toast.error('Save failed', err.message || 'Please try again.');
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleAddClosedEvidence(files) {
+    try {
+      const uploaded = await Promise.all(files.map((f) => uploadEvidence(f)));
+      setClosedEvidence((u) => [...u, ...uploaded]);
+    } catch (err) {
+      toast.error('Upload failed', err.message || 'Could not upload evidence.');
     }
   }
 
@@ -178,7 +193,7 @@ export default function SafetyInspectionForm() {
         </div>
       </div>
 
-      {/* Row 3 — Scope */}
+      {/* Scope */}
       <div className="f28-scope-row">
         <span className="f28-scope-label">Scope</span>
         <label className="f28-check">
@@ -238,6 +253,11 @@ export default function SafetyInspectionForm() {
         <div className="f28-box f28-box-tall">
           <span className="f28-label">Closed items / evidence ref.</span>
           <textarea className="f28-textarea" rows={3} value={form.closed_items} onChange={update('closed_items')} />
+          <EvidenceUpload
+            urls={closedEvidence}
+            onAddFiles={handleAddClosedEvidence}
+            onRemoveUrl={(url) => setClosedEvidence((u) => u.filter((x) => x !== url))}
+          />
         </div>
       </div>
 
