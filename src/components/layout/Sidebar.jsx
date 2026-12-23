@@ -11,6 +11,9 @@ const links = [
   // Inspection
   { to: '/safety-inspection', label: 'Safety inspection', short: 'F28' },
 
+  // Hazard
+  { to: '/hazard-report', label: 'Hazard report', short: 'F25' },
+
 
   // Stores
   { to: '/store', label: 'Store', short: 'ST' },

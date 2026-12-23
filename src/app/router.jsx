@@ -23,6 +23,11 @@ import SafetyInspectionPage from '../modules/safety-inspection/SafetyInspectionP
 import SafetyInspectionRecordsPage from '../modules/safety-inspection/SafetyInspectionRecordsPage';
 import SafetyInspectionRecordViewPage from '../modules/safety-inspection/SafetyInspectionRecordViewPage';
 
+// Hazard
+import HazardReportPage from '../modules/hazard-report/HazardReportPage';
+import HazardReportRecordsPage from '../modules/hazard-report/HazardReportRecordsPage';
+import HazardReportRecordViewPage from '../modules/hazard-report/HazardReportRecordViewPage';
+
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -60,10 +65,17 @@ export const router = createBrowserRouter([
         ],
       },
 
+      // Inspections
       { path: 'safety-inspection', element: <SafetyInspectionPage /> },
       { path: 'safety-inspection', element: <SafetyInspectionPage /> },
       { path: 'safety-inspection/records', element: <SafetyInspectionRecordsPage /> },
       { path: 'safety-inspection/records/:id', element: <SafetyInspectionRecordViewPage /> },
+
+      // Hazard
+      { path: 'hazard-report', element: <HazardReportPage /> },
+      { path: 'hazard-report', element: <HazardReportPage /> },
+      { path: 'hazard-report/records', element: <HazardReportRecordsPage /> },
+      { path: 'hazard-report/records/:id', element: <HazardReportRecordViewPage /> },
 
 
     ],

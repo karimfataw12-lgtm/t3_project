@@ -1,0 +1,165 @@
+.f25v-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.f25v-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.f25v-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.f25v-back {
+  font-size: 13px;
+  color: #0f2a3d;
+  text-decoration: none;
+}
+
+.f25v-back:hover {
+  text-decoration: underline;
+}
+
+.f25v-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.f25v-btn-primary {
+  background: #0f2a3d;
+  color: #ffffff;
+}
+
+.f25v-btn-primary:hover {
+  background: #163a54;
+}
+
+.f25v-btn-ghost {
+  background: transparent;
+  border: 1px solid #e3b5b0;
+  color: #b42318;
+}
+
+.f25v-btn-ghost:hover {
+  background: #fdecea;
+}
+
+.f25v-state {
+  font-size: 13px;
+  color: #6b7c8a;
+}
+
+.f25v-error {
+  color: #b42318;
+}
+
+.f25v-document {
+  background: #ffffff;
+}
+
+.f25v-value {
+  font-size: 12.5px;
+  color: #111;
+  min-height: 18px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.f25v-value-strong {
+  font-weight: 700;
+}
+
+.f25v-multiline {
+  line-height: 1.45;
+}
+
+.f25v-cell {
+  padding: 4px 6px;
+  font-size: 12px;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.f25v-cell-multiline {
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.f25v-empty-row {
+  text-align: center;
+  font-size: 11.5px;
+  color: #6b7c8a;
+  padding: 8px;
+}
+
+.f25v-sig-img {
+  max-height: 22px;
+  max-width: 100%;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.f25v-sig-typed {
+  font-size: 11px;
+  font-style: italic;
+  color: #111;
+}
+
+/* Read-only checkbox */
+.f25v-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #111;
+}
+
+.f25v-box-check {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #111;
+  border-radius: 2px;
+  display: inline-block;
+  position: relative;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.f25v-box-check-on {
+  background: #1f3a4d;
+  border-color: #1f3a4d;
+}
+
+.f25v-box-check-on::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0px;
+  width: 4px;
+  height: 8px;
+  border: solid #ffffff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.f25v-scope-other {
+  font-size: 12px;
+  border-bottom: 1px solid #111;
+  padding: 0 4px;
+}
+
+.f25v-status-wrap {
+  display: inline-flex;
+  align-items: center;
+}
