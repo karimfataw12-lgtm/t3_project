@@ -6,6 +6,9 @@ const links = [
   { to: '/dashboard', label: 'Dashboard', short: 'D' },
   { to: '/toolbox-talk', label: 'TBT (F22)', short: 'F22' },
   { to: '/site-induction', label: 'Site induction (F23)', short: 'F23' },
+  { to: '/ppe-issue', label: 'PPE', short: 'F24' },
+  // Stores
+  { to: '/store', label: 'Store', short: 'ST' },
 ];
 
 export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {

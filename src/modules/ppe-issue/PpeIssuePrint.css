@@ -1,0 +1,60 @@
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .sidebar,
+  .topbar,
+  .ppe-page-actions,
+  .no-print,
+  .ppe-items-actions,
+  .ppe-row-remove,
+  .ppe-col-action {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .app-content {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .ppe-document {
+    border: none;
+    padding: 0;
+    max-width: none;
+    width: 100%;
+    box-shadow: none;
+  }
+
+    .ppe-itemlist {
+    padding: 2px 4px;
+    gap: 1px;
+  }
+
+  .ppe-itemline {
+    border-bottom: none;
+    gap: 0;
+  }
+
+  .ppe-itemline-input {
+    font-size: 9px;
+    padding: 1px 2px;
+  }
+
+  .ppe-itemline-add,
+  .ppe-itemline-remove,
+  .ppe-itemlist-addall {
+    display: none !important;
+  }
+
+
+}
