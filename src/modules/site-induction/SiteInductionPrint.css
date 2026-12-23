@@ -1,0 +1,246 @@
+@media print {
+  * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff;
+    font-size: 11px;
+  }
+
+  .sidebar,
+  .topbar,
+  .si-page-actions,
+  .no-print,
+  .siv-actions,
+  .si-attendees-actions,
+  .si-row-remove,
+  .si-col-action,
+  .module-tabs {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .app-content {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .si-document,
+  .siv-document {
+    border: none;
+    padding: 0;
+    max-width: none;
+    width: 100%;
+    box-shadow: none;
+  }
+
+  /* Header */
+  .si-header {
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+
+  .si-logo-img {
+    width: 46px;
+    height: 38px;
+  }
+
+  .si-project-line {
+    font-size: 9px;
+  }
+
+  .si-doc-title,
+  .si-form-code {
+    font-size: 18px;
+  }
+
+  .si-instruction {
+    font-size: 9.5px;
+    margin: 3px 0 6px;
+  }
+
+  /* Grids & boxes */
+  .si-grid {
+    margin-bottom: 4px;
+  }
+
+  .si-box {
+    padding: 3px 6px;
+    min-height: 42px;
+    gap: 2px;
+  }
+
+  .si-box-tall {
+    min-height: 58px;
+  }
+
+  .si-label {
+    font-size: 9px;
+  }
+
+  .si-input,
+  .si-textarea,
+  .siv-value {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .si-textarea {
+    resize: none;
+    overflow: visible;
+  }
+
+  /* Group row */
+  .si-group-row {
+    padding: 5px 8px;
+    gap: 12px;
+    margin-bottom: 4px;
+    font-size: 9.5px;
+  }
+
+  .si-group-label,
+  .si-check,
+  .siv-check {
+    font-size: 9.5px;
+  }
+
+  .si-check input {
+    width: 11px;
+    height: 11px;
+  }
+
+  .siv-box-check {
+    width: 10px;
+    height: 10px;
+  }
+
+  .siv-box-check-on::after {
+    left: 2px;
+    width: 3px;
+    height: 6px;
+  }
+
+  /* Attendees */
+  .si-section {
+    margin-top: 4px;
+  }
+
+  .si-section-title {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .si-attendees {
+    font-size: 10px;
+  }
+
+  .si-attendees th,
+  .si-attendees td {
+    height: 19px;
+    padding: 0;
+  }
+
+  .si-attendees th {
+    padding: 2px 4px;
+    font-size: 8.5px;
+    line-height: 1.2;
+  }
+
+  .si-cell-input,
+  .siv-cell {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+
+  .siv-sig-img,
+  .sigcell-img {
+    max-height: 17px;
+  }
+
+  .sigcell-trigger {
+    min-height: 17px;
+    padding: 0;
+  }
+
+  .sigcell-typed,
+  .siv-sig-typed {
+    font-size: 9.5px;
+  }
+
+  .sigcell-empty {
+    display: none;
+  }
+
+  /* Bottom row */
+  .siv-bottom-row {
+    margin-top: 4px;
+  }
+
+  /* Sign-off */
+  .si-signoff {
+    margin-top: 4px;
+  }
+
+  .si-signoff-col {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+
+  .si-signoff-label {
+    font-size: 9.5px;
+    padding: 3px 8px;
+    margin: -4px -8px 3px;
+  }
+
+  .si-signoff-sub {
+    font-size: 9px;
+  }
+
+  .si-signoff-line {
+    font-size: 10px;
+    padding: 1px 0;
+    margin-bottom: 2px;
+  }
+
+  /* Note + footer */
+  .si-followup-note {
+    font-size: 9px;
+    margin: 5px 0 3px;
+  }
+
+  .si-footer {
+    font-size: 9px;
+    margin-top: 4px;
+    padding-top: 3px;
+    gap: 12px;
+  }
+
+  .si-input-sheet {
+    width: 28px;
+  }
+
+  /* Avoid awkward breaks */
+  .si-box,
+  .si-signoff,
+  .si-attendees tr {
+    break-inside: avoid;
+  }
+
+  /* Hide modals if somehow open */
+  .sigmodal-backdrop,
+  .confirm-backdrop,
+  .toast-viewport {
+    display: none !important;
+  }
+}
