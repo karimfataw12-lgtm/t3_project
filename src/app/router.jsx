@@ -2,24 +2,38 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import LoginPage from '../modules/auth/LoginPage';
 import DashboardPage from '../modules/dashboard/DashboardPage';
+
 import ToolboxTalkPage from '../modules/toolbox-talk/ToolboxTalkPage';
 import RecordsPage from '../modules/toolbox-talk/RecordsPage';
 import RecordViewPage from '../modules/toolbox-talk/RecordViewPage';
+
 import SiteInductionPage from '../modules/site-induction/SiteInductionPage';
 import SiteInductionRecordsPage from '../modules/site-induction/SiteInductionRecordsPage';
 import SiteInductionRecordViewPage from '../modules/site-induction/SiteInductionRecordViewPage';
+
 import PpeIssuePage from '../modules/ppe-issue/PpeIssuePage';
 import PpeIssueRecordsPage from '../modules/ppe-issue/PpeIssueRecordsPage';
 import PpeIssueRecordViewPage from '../modules/ppe-issue/PpeIssueRecordViewPage';
-import StorePage from '../modules/store/StorePage';
-import StockTab from '../modules/store/StockTab';
-import MovementsTab from '../modules/store/MovementsTab';
-import SafetyInspectionPage from '../modules/safety-inspection/SafetyInspectionPage';
-import SafetyInspectionRecordsPage from '../modules/safety-inspection/SafetyInspectionRecordsPage';
-import SafetyInspectionRecordViewPage from '../modules/safety-inspection/SafetyInspectionRecordViewPage';
+
 import HazardReportPage from '../modules/hazard-report/HazardReportPage';
 import HazardReportRecordsPage from '../modules/hazard-report/HazardReportRecordsPage';
 import HazardReportRecordViewPage from '../modules/hazard-report/HazardReportRecordViewPage';
+
+import IncidentReportPage from '../modules/incident-report/IncidentReportPage';
+import IncidentReportRecordsPage from '../modules/incident-report/IncidentReportRecordsPage';
+import IncidentReportRecordViewPage from '../modules/incident-report/IncidentReportRecordViewPage';
+
+import SafetyInspectionPage from '../modules/safety-inspection/SafetyInspectionPage';
+import SafetyInspectionRecordsPage from '../modules/safety-inspection/SafetyInspectionRecordsPage';
+import SafetyInspectionRecordViewPage from '../modules/safety-inspection/SafetyInspectionRecordViewPage';
+
+import StorePage from '../modules/store/StorePage';
+import StockTab from '../modules/store/StockTab';
+import MovementsTab from '../modules/store/MovementsTab';
+
+import WorkerRegisterPage from '../modules/worker-register/WorkerRegisterPage';
+import ManhoursPage from '../modules/manhours/ManhoursPage';
+
 import ProtectedRoute from '../modules/auth/ProtectedRoute';
 
 export const router = createBrowserRouter([
@@ -47,6 +61,18 @@ export const router = createBrowserRouter([
       { path: 'ppe-issue/records', element: <PpeIssueRecordsPage /> },
       { path: 'ppe-issue/records/:id', element: <PpeIssueRecordViewPage /> },
 
+      { path: 'hazard-report', element: <HazardReportPage /> },
+      { path: 'hazard-report/records', element: <HazardReportRecordsPage /> },
+      { path: 'hazard-report/records/:id', element: <HazardReportRecordViewPage /> },
+
+      { path: 'incident-report', element: <IncidentReportPage /> },
+      { path: 'incident-report/records', element: <IncidentReportRecordsPage /> },
+      { path: 'incident-report/records/:id', element: <IncidentReportRecordViewPage /> },
+
+      { path: 'safety-inspection', element: <SafetyInspectionPage /> },
+      { path: 'safety-inspection/records', element: <SafetyInspectionRecordsPage /> },
+      { path: 'safety-inspection/records/:id', element: <SafetyInspectionRecordViewPage /> },
+
       {
         path: 'store',
         element: <StorePage />,
@@ -58,13 +84,8 @@ export const router = createBrowserRouter([
         ],
       },
 
-      { path: 'safety-inspection', element: <SafetyInspectionPage /> },
-      { path: 'safety-inspection/records', element: <SafetyInspectionRecordsPage /> },
-      { path: 'safety-inspection/records/:id', element: <SafetyInspectionRecordViewPage /> },
-
-      { path: 'hazard-report', element: <HazardReportPage /> },
-      { path: 'hazard-report/records', element: <HazardReportRecordsPage /> },
-      { path: 'hazard-report/records/:id', element: <HazardReportRecordViewPage /> },
+      { path: 'worker-register', element: <WorkerRegisterPage /> },
+      { path: 'manhours', element: <ManhoursPage /> },
     ],
   },
 ]);

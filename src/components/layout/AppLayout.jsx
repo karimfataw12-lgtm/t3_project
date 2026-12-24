@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
-import './AppLayout.css';
+import AppFooter from './AppFooter';
 import ToastProvider from '../ui/ToastProvider';
+import './AppLayout.css';
 
 export default function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => {
@@ -19,7 +20,6 @@ export default function AppLayout() {
   useEffect(() => {
     setDrawerOpen(false);
   }, [location.pathname]);
-
 
   return (
     <ToastProvider>
@@ -42,11 +42,10 @@ export default function AppLayout() {
           />
           <main className="app-content">
             <Outlet />
+            <AppFooter />
           </main>
         </div>
       </div>
     </ToastProvider>
   );
-
-  
 }

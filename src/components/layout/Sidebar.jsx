@@ -7,18 +7,14 @@ const links = [
   { to: '/toolbox-talk', label: 'TBT', short: 'F22' },
   { to: '/site-induction', label: 'Site induction', short: 'F23' },
   { to: '/ppe-issue', label: 'PPE', short: 'F24' },
-
-  // Inspection
-  { to: '/safety-inspection', label: 'Safety inspection', short: 'F28' },
-
-  // Hazard
   { to: '/hazard-report', label: 'Hazard report', short: 'F25' },
-
-
-  // Stores
-  { to: '/store', label: 'Store', short: 'ST' },
-
+  { to: '/incident-report', label: 'Incident report', short: 'F26' },
+  { to: '/safety-inspection', label: 'Safety inspection', short: 'F28' },
   
+  { to: '/worker-register', label: 'Worker register', short: 'WR' },
+  { to: '/manhours', label: 'Man-hours', short: 'MH' },
+
+  { to: '/store', label: 'Store', short: 'ST' },
 ];
 
 export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
@@ -48,11 +44,12 @@ export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
           <NavLink
             key={link.to}
             to={link.to}
-            end={link.to !== '/toolbox-talk/records'}
+            end={link.to !== '/store' && link.to !== '/toolbox-talk'}
             className={({ isActive }) =>
               `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
             }
             title={link.label}
+            onClick={onCloseDrawer}
           >
             <span className="sidebar-link-short">{link.short}</span>
             <span className="sidebar-link-text">{link.label}</span>
