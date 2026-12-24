@@ -81,18 +81,21 @@ export default function SafetyInspectionForm() {
         closeoutUrl = await uploadSignature(signatureFiles.closeout);
       }
 
-      const { data: inspection, error: insError } = await supabase
-        .from('safety_inspections')
-        .insert([{
-          ...form,
-          inspected_by_signature_url: inspectedUrl,
-          supervisor_signature_url: supervisorUrl,
-          closeout_signature_url: closeoutUrl,
-          closed_items_evidence: closedEvidence,
-          status: 'submitted',
-        }])
-        .select()
-        .single();
+    const { data: inspection, error: insError } = await supabase
+      .from('safety_inspections')
+      .insert([{
+        ...form,
+        inspected_by_date: form.inspected_by_date || null,
+        supervisor_date: form.supervisor_date || null,
+        closeout_date: form.closeout_date || null,
+        inspected_by_signature_url: inspectedUrl,
+        supervisor_signature_url: supervisorUrl,
+        closeout_signature_url: closeoutUrl,
+        closed_items_evidence: closedEvidence,
+        status: 'submitted',
+      }])
+      .select()
+      .single();
 
       if (insError) throw insError;
 

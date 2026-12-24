@@ -270,3 +270,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.f25v-btn-secondary {
+  background: #ffffff;
+  border: 1px solid #cfd8df;
+  color: #0f2a3d;
+}
+
+.f25v-btn-secondary:hover {
+  background: #f2f6f9;
+}

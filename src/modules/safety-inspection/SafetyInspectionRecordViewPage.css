@@ -174,3 +174,13 @@
   border: 1px solid #cfd8df;
   border-radius: 4px;
 }
+
+.f28v-btn-secondary {
+  background: #ffffff;
+  border: 1px solid #cfd8df;
+  color: #0f2a3d;
+}
+
+.f28v-btn-secondary:hover {
+  background: #f2f6f9;
+}

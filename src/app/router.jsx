@@ -14,20 +14,13 @@ import PpeIssueRecordViewPage from '../modules/ppe-issue/PpeIssueRecordViewPage'
 import StorePage from '../modules/store/StorePage';
 import StockTab from '../modules/store/StockTab';
 import MovementsTab from '../modules/store/MovementsTab';
-import StoreRecordsTab from '../modules/store/StoreRecordsTab';
-import StoreRecordViewPage from '../modules/store/StoreRecordViewPage';
-import ProtectedRoute from '../modules/auth/ProtectedRoute';
 import SafetyInspectionPage from '../modules/safety-inspection/SafetyInspectionPage';
-
-// Inspection
 import SafetyInspectionRecordsPage from '../modules/safety-inspection/SafetyInspectionRecordsPage';
 import SafetyInspectionRecordViewPage from '../modules/safety-inspection/SafetyInspectionRecordViewPage';
-
-// Hazard
 import HazardReportPage from '../modules/hazard-report/HazardReportPage';
 import HazardReportRecordsPage from '../modules/hazard-report/HazardReportRecordsPage';
 import HazardReportRecordViewPage from '../modules/hazard-report/HazardReportRecordViewPage';
-
+import ProtectedRoute from '../modules/auth/ProtectedRoute';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -60,24 +53,18 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <StockTab /> },
           { path: 'movements', element: <MovementsTab /> },
-          { path: 'records', element: <StoreRecordsTab /> },
-          { path: 'records/:id', element: <StoreRecordViewPage /> },
+          { path: 'records', element: <Navigate to="/store/movements" replace /> },
+          { path: 'records/:id', element: <Navigate to="/store/movements" replace /> },
         ],
       },
 
-      // Inspections
-      { path: 'safety-inspection', element: <SafetyInspectionPage /> },
       { path: 'safety-inspection', element: <SafetyInspectionPage /> },
       { path: 'safety-inspection/records', element: <SafetyInspectionRecordsPage /> },
       { path: 'safety-inspection/records/:id', element: <SafetyInspectionRecordViewPage /> },
 
-      // Hazard
-      { path: 'hazard-report', element: <HazardReportPage /> },
       { path: 'hazard-report', element: <HazardReportPage /> },
       { path: 'hazard-report/records', element: <HazardReportRecordsPage /> },
       { path: 'hazard-report/records/:id', element: <HazardReportRecordViewPage /> },
-
-
     ],
   },
 ]);

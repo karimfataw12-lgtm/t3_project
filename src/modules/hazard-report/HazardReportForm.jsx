@@ -91,10 +91,14 @@ export default function HazardReportForm() {
         closeoutUrl = await uploadSignature(signatureFiles.closeout);
       }
 
+
       const { data: report, error: reportError } = await supabase
         .from('hazard_reports')
         .insert([{
           ...form,
+          reported_by_date: form.reported_by_date || null,
+          safety_review_date: form.safety_review_date || null,
+          closeout_date: form.closeout_date || null,
           reported_by_signature_url: reportedUrl,
           safety_review_signature_url: safetyUrl,
           closeout_signature_url: closeoutUrl,
@@ -103,6 +107,13 @@ export default function HazardReportForm() {
         }])
         .select()
         .single();
+
+
+      
+
+      
+
+
 
       if (reportError) throw reportError;
 
