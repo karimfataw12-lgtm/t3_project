@@ -1,0 +1,86 @@
+.f26-notif-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.f26-notif {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  table-layout: fixed;
+}
+
+.f26-notif th,
+.f26-notif td {
+  border: 1px solid #111;
+  padding: 0;
+  vertical-align: top;
+}
+
+.f26-notif th {
+  background: #eef2f5;
+  font-weight: 700;
+  color: #111;
+  padding: 4px 6px;
+  text-align: left;
+  font-size: 10.5px;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+
+.f26-col-no {
+  width: 26px;
+  text-align: center;
+}
+
+.f26-col-action {
+  width: 26px;
+  border: none !important;
+  background: transparent;
+  text-align: center;
+  vertical-align: middle !important;
+}
+
+.f26-cell-input {
+  width: 100%;
+  min-height: 38px;
+  border: none;
+  outline: none;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-family: inherit;
+  background: transparent;
+}
+
+.f26-row-remove {
+  border: none;
+  background: transparent;
+  color: #b42318;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.f26-row-remove:hover {
+  color: #7a1710;
+}
+
+.f26-notif-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.f26-add-notif {
+  border: 1px dashed #8aa0b2;
+  background: transparent;
+  color: #0f2a3d;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.f26-add-notif:hover {
+  background: #eef3f7;
+}

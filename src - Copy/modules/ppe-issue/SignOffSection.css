@@ -1,0 +1,44 @@
+.ppe-signoff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid #111;
+  margin-top: 8px;
+}
+
+.ppe-signoff-col {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ppe-signoff-col + .ppe-signoff-col {
+  border-left: 1px solid #111;
+}
+
+.ppe-signoff-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #111;
+  background: #eef2f5;
+  margin: -8px -10px 4px;
+  padding: 5px 10px;
+  border-bottom: 1px solid #111;
+}
+
+.ppe-signoff-sub {
+  font-size: 11px;
+  color: #555;
+}
+
+.ppe-signoff-line {
+  border: none;
+  border-bottom: 1px solid #111;
+  outline: none;
+  font-size: 12px;
+  font-family: inherit;
+  padding: 2px 0;
+  background: transparent;
+  margin-bottom: 4px;
+}

@@ -1,0 +1,277 @@
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #ffffff;
+    font-size: 11px;
+  }
+
+  .sidebar,
+  .topbar,
+  .f28-page-actions,
+  .no-print,
+  .f28v-actions,
+  .f28-findings-actions,
+  .f28-row-remove,
+  .f28-col-tableaction,
+  .module-tabs {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .app-content {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .f28-document,
+  .f28v-document {
+    border: none;
+    padding: 0;
+    max-width: none;
+    width: 100%;
+    box-shadow: none;
+  }
+
+  /* Header */
+  .f28-header {
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+
+  .f28-logo-img {
+    width: 46px;
+    height: 38px;
+  }
+
+  .f28-project-line {
+    font-size: 9px;
+  }
+
+  .f28-doc-title,
+  .f28-form-code {
+    font-size: 18px;
+  }
+
+  .f28-instruction {
+    font-size: 9.5px;
+    margin: 3px 0 6px;
+  }
+
+  /* Grids & boxes */
+  .f28-grid {
+    margin-bottom: 4px;
+  }
+
+  .f28-box {
+    padding: 3px 6px;
+    min-height: 40px;
+    gap: 2px;
+  }
+
+  .f28-box-tall {
+    min-height: 52px;
+  }
+
+  .f28-label {
+    font-size: 9px;
+  }
+
+  .f28-input,
+  .f28-textarea,
+  .f28v-value {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .f28-textarea {
+    resize: none;
+    overflow: visible;
+  }
+
+  /* Scope */
+  .f28-scope-row {
+    padding: 5px 8px;
+    gap: 12px;
+    margin-bottom: 4px;
+    font-size: 9.5px;
+  }
+
+  .f28-scope-label,
+  .f28-check,
+  .f28v-check {
+    font-size: 9.5px;
+  }
+
+  .f28-check input {
+    width: 11px;
+    height: 11px;
+  }
+
+  .f28-scope-other-input,
+  .f28v-scope-other {
+    font-size: 9.5px;
+    min-width: 120px;
+  }
+
+  .f28v-box-check {
+    width: 10px;
+    height: 10px;
+  }
+
+  .f28v-box-check-on {
+    background: #1f3a4d !important;
+    border-color: #1f3a4d !important;
+  }
+
+  .f28v-box-check-on::after {
+    left: 2px;
+    width: 3px;
+    height: 6px;
+    border-color: #ffffff !important;
+  }
+
+  /* Findings table */
+  .f28-section {
+    margin-top: 4px;
+  }
+
+  .f28-section-title {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .f28-findings {
+    font-size: 9.5px;
+  }
+
+  .f28-findings th,
+  .f28-findings td {
+    padding: 0;
+  }
+
+  .f28-findings th {
+    padding: 2px 4px;
+    font-size: 8px;
+    line-height: 1.2;
+  }
+
+  .f28-cell-input {
+    min-height: 18px;
+    padding: 2px 4px;
+    font-size: 9.5px;
+  }
+
+  .f28-cell-area {
+    min-height: 30px;
+    padding: 2px 4px;
+    font-size: 9px;
+    line-height: 1.3;
+    resize: none;
+    overflow: visible;
+  }
+
+  .f28v-cell {
+    padding: 2px 4px;
+    font-size: 9.5px;
+  }
+
+  .f28v-cell-multiline {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  /* Sign-off (3 columns) */
+  .f28-signoff {
+    margin-top: 4px;
+  }
+
+  .f28-signoff-col {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+
+  .f28-signoff-label {
+    font-size: 9.5px;
+    padding: 3px 8px;
+    margin: -4px -8px 3px;
+  }
+
+  .f28-signoff-sub {
+    font-size: 9px;
+  }
+
+  .f28-signoff-line {
+    font-size: 10px;
+    padding: 1px 0;
+    margin-bottom: 2px;
+  }
+
+  .f28v-sig-img,
+  .sigcell-img {
+    max-height: 17px;
+  }
+
+  .sigcell-trigger {
+    min-height: 17px;
+    padding: 0;
+  }
+
+  .sigcell-typed,
+  .f28v-sig-typed {
+    font-size: 9.5px;
+  }
+
+  .sigcell-empty {
+    display: none;
+  }
+
+  /* Footer */
+  .f28-footer {
+    font-size: 9px;
+    margin-top: 4px;
+    padding-top: 3px;
+    gap: 12px;
+  }
+
+  .f28-input-sheet {
+    width: 28px;
+  }
+
+  /* Avoid awkward breaks */
+  .f28-box,
+  .f28-signoff,
+  .f28-findings tr {
+    break-inside: avoid;
+  }
+
+  /* Hide modals/toasts if somehow open */
+  .sigmodal-backdrop,
+  .confirm-backdrop,
+  .toast-viewport {
+    display: none !important;
+  }
+
+  .f25v-evidence-img,
+  .f28v-evidence-img,
+  .f28v-row-evidence-img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .evu-add,
+  .evu-remove {
+    display: none !important;
+  }
+}

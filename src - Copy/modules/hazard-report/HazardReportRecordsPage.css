@@ -1,0 +1,138 @@
+.f25-records-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+}
+
+.f25-records-title {
+  margin: 0;
+  font-size: 22px;
+  color: #0f2a3d;
+}
+
+.f25-records-refreshing {
+  font-size: 11.5px;
+  color: #6b7c8a;
+}
+
+.f25-records-empty {
+  font-size: 13px;
+  color: #6b7c8a;
+}
+
+.f25-records-error {
+  font-size: 13px;
+  color: #b42318;
+}
+
+.f25-records-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+  border: 1px solid #c7d2db;
+  font-size: 13px;
+  table-layout: fixed;
+}
+
+.f25-records-table th,
+.f25-records-table td {
+  border: 1px solid #dde4ea;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: middle;
+  word-break: break-word;
+}
+
+.f25-records-table th {
+  background: #e7eef4;
+  color: #0f2a3d;
+  font-weight: 700;
+  border-bottom: 2px solid #c7d2db;
+}
+
+.f25-records-table tbody tr:nth-child(even) {
+  background: #fafcfd;
+}
+
+.f25-records-table tbody tr:hover {
+  background: #f2f6f9;
+}
+
+.f25-records-actions-col {
+  width: 90px;
+  text-align: center;
+}
+
+.f25-records-action-link {
+  color: #0f2a3d;
+  font-weight: 600;
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.f25-records-action-link:hover {
+  text-decoration: underline;
+}
+
+.f25-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.f25-status-open {
+  background: #e8f0fb;
+  color: #1f5fa8;
+}
+
+.f25-status-escalated {
+  background: #fdecea;
+  color: #b42318;
+}
+
+.f25-status-awaiting {
+  background: #fdf3d8;
+  color: #8a6100;
+}
+
+.f25-status-closed {
+  background: #e6f4ec;
+  color: #1f7a4d;
+}
+
+.f25-records-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #dde4ea;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.f25-records-skeleton-row {
+  height: 34px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef2f5 25%, #f7fafc 50%, #eef2f5 75%);
+  background-size: 200% 100%;
+  animation: f25-records-shimmer 1.2s infinite linear;
+}
+
+.f25-records-skeleton-head {
+  height: 30px;
+  background: #e7eef4;
+  animation: none;
+}
+
+@keyframes f25-records-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

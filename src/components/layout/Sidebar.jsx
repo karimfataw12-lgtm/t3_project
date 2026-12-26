@@ -11,6 +11,7 @@ const links = [
   { to: '/incident-report', label: 'Incident report', short: 'F26' },
   { to: '/safety-inspection', label: 'Safety inspection', short: 'F28' },
   
+  { to: '/risk-management', label: 'Risk management', short: 'RM' },
   { to: '/worker-register', label: 'Worker register', short: 'WR' },
   { to: '/manhours', label: 'Man-hours', short: 'MH' },
 
@@ -44,7 +45,7 @@ export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
           <NavLink
             key={link.to}
             to={link.to}
-            end={link.to !== '/store' && link.to !== '/toolbox-talk'}
+            end={!['/store', '/toolbox-talk', '/risk-management'].includes(link.to)}
             className={({ isActive }) =>
               `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
             }

@@ -1,0 +1,259 @@
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #ffffff;
+    font-size: 11px;
+  }
+
+  .sidebar,
+  .topbar,
+  .f26-page-actions,
+  .no-print,
+  .f26v-actions,
+  .f26-notif-actions,
+  .f26-row-remove,
+  .f26-col-action,
+  .module-tabs {
+    display: none !important;
+  }
+
+  .f26-notif-wrap {
+    display: none !important;
+  }
+
+  .f26-cell-input {
+    display: none !important;
+  }
+
+  .app-shell,
+  .app-main,
+  .app-content {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: #ffffff;
+  }
+
+  .f26-document,
+  .f26v-document {
+    border: none;
+    padding: 0;
+    max-width: none;
+    width: 100%;
+    box-shadow: none;
+  }
+
+  /* Header */
+  .f26-header {
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+  }
+
+  .f26-logo-img {
+    width: 46px;
+    height: 38px;
+  }
+
+  .f26-project-line {
+    font-size: 9px;
+  }
+
+  .f26-doc-title,
+  .f26-form-code {
+    font-size: 18px;
+  }
+
+  .f26-instruction {
+    font-size: 9.5px;
+    margin: 3px 0 6px;
+  }
+
+  /* Grids & boxes */
+  .f26-grid {
+    margin-bottom: 4px;
+  }
+
+  .f26-box {
+    padding: 3px 6px;
+    min-height: 40px;
+    gap: 2px;
+  }
+
+  .f26-box-tall {
+    min-height: 56px;
+  }
+
+  .f26-label {
+    font-size: 9px;
+  }
+
+  .f26-input,
+  .f26-textarea,
+  .f26v-value {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+
+  .f26-textarea {
+    resize: none;
+    overflow: visible;
+  }
+
+  /* Type row */
+  .f26-scope-row {
+    padding: 5px 8px;
+    gap: 12px;
+    margin-bottom: 4px;
+    font-size: 9.5px;
+  }
+
+  .f26-scope-label,
+  .f26-check,
+  .f26v-check {
+    font-size: 9.5px;
+  }
+
+  .f26-check input {
+    width: 11px;
+    height: 11px;
+  }
+
+  .f26-scope-other-input,
+  .f26v-scope-other {
+    font-size: 9.5px;
+    min-width: 120px;
+  }
+
+  .f26v-box-check {
+    width: 10px;
+    height: 10px;
+  }
+
+  .f26v-box-check-on {
+    background: #1f3a4d !important;
+    border-color: #1f3a4d !important;
+  }
+
+  .f26v-box-check-on::after {
+    left: 2px;
+    width: 3px;
+    height: 6px;
+    border-color: #ffffff !important;
+  }
+
+  /* Notifications table */
+  .f26-section {
+    margin-top: 4px;
+  }
+
+  .f26-section-title {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .f26-notif {
+    font-size: 9.5px;
+  }
+
+  .f26-notif th,
+  .f26-notif td {
+    padding: 0;
+  }
+
+  .f26-notif th {
+    padding: 2px 4px;
+    font-size: 8px;
+    line-height: 1.2;
+  }
+
+  .f26-cell-input {
+    min-height: 18px;
+    padding: 2px 4px;
+    font-size: 9.5px;
+  }
+
+  .f26v-cell {
+    padding: 2px 4px;
+    font-size: 9.5px;
+  }
+
+  /* Sign-off */
+  .f26-signoff {
+    margin-top: 4px;
+  }
+
+  .f26-signoff-col {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+
+  .f26-signoff-label {
+    font-size: 9.5px;
+    padding: 3px 8px;
+    margin: -4px -8px 3px;
+  }
+
+  .f26-signoff-sub {
+    font-size: 9px;
+  }
+
+  .f26-signoff-line {
+    font-size: 10px;
+    padding: 1px 0;
+    margin-bottom: 2px;
+  }
+
+  .f26v-sig-img,
+  .sigcell-img {
+    max-height: 17px;
+  }
+
+  .sigcell-trigger {
+    min-height: 17px;
+    padding: 0;
+  }
+
+  .sigcell-typed,
+  .f26v-sig-typed {
+    font-size: 9.5px;
+  }
+
+  .sigcell-empty {
+    display: none;
+  }
+
+  /* Footer */
+  .f26-footer {
+    font-size: 9px;
+    margin-top: 4px;
+    padding-top: 3px;
+    gap: 12px;
+  }
+
+  .f26-input-sheet {
+    width: 28px;
+  }
+
+  .f26-box,
+  .f26-signoff,
+  .f26-notif tr {
+    break-inside: avoid;
+  }
+
+  .sigmodal-backdrop,
+  .confirm-backdrop,
+  .toast-viewport {
+    display: none !important;
+  }
+
+  
+}

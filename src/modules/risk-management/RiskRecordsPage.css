@@ -1,0 +1,15 @@
+/* undo the app-wide table rules in index.css for this register */
+.app-content .rm-records table { display: table; table-layout: auto; white-space: normal; overflow: visible; }
+.app-content .rm-records table thead { display: table-header-group; width: auto; }
+.app-content .rm-records table tbody { display: table-row-group; width: auto; }
+
+.rm-records td { vertical-align: middle; overflow-wrap: anywhere; }
+.rm-records .rm-actions { width: 160px; white-space: nowrap; }
+
+.rm-btn { display: inline-block; margin-right: 8px; padding: 6px 14px; border: 1px solid #0f2a3d; border-radius: 6px; background: #0f2a3d; color: #fff; font-family: inherit; font-size: 12.5px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.rm-btn-danger { background: #fff; border-color: #b42318; color: #b42318; }
+
+@media (max-width: 700px) {
+  .app-content .rm-records table { min-width: 560px; }
+  .rm-records { overflow-x: auto; }
+}

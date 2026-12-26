@@ -25,6 +25,8 @@ import StockTab from '../modules/store/StockTab';
 import MovementsTab from '../modules/store/MovementsTab';
 import WorkerRegisterPage from '../modules/worker-register/WorkerRegisterPage';
 import ManhoursPage from '../modules/manhours/ManhoursPage';
+import RiskAssessmentPage from '../modules/risk-management/RiskAssessmentPage';
+import RiskRecordsPage from '../modules/risk-management/RiskRecordsPage';
 import ProtectedRoute from '../modules/auth/ProtectedRoute';
 
 export const router = createBrowserRouter([
@@ -74,6 +76,10 @@ export const router = createBrowserRouter([
           { path: 'records/:id', element: <Navigate to="movements" replace /> },
         ],
       },
+
+      { path: 'risk-management', element: <RiskAssessmentPage /> },
+      { path: 'risk-management/records', element: <RiskRecordsPage /> },
+      { path: 'risk-management/records/:id', element: <RiskAssessmentPage /> },
 
       { path: 'worker-register', element: <WorkerRegisterPage /> },
       { path: 'manhours', element: <ManhoursPage /> },
