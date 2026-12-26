@@ -134,7 +134,7 @@ export default function HazardReportForm() {
         if (aError) throw aError;
       }
 
-      toast.success('Report saved', 'The hazard or near-miss report has been saved.');
+      toast.success('Report saved', `Saved as T3-F25-${report.record_no}.`);
       setForm(EMPTY);
       setActions([EMPTY_ROW(1), EMPTY_ROW(2)]);
       setSignatureFiles({});
@@ -189,8 +189,9 @@ export default function HazardReportForm() {
             <span>T3-F25-</span>
             <input
               className="f25-input f25-input-inline"
-              value={form.record_no}
-              onChange={update('record_no')}
+              value=''
+              placeholder='Assigned on save'
+              readOnly
             />
           </div>
         </div>

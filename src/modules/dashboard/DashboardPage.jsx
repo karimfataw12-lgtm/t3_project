@@ -29,6 +29,8 @@ export default function DashboardPage() {
   const [incidentsCount, setIncidentsCount] = useState(0);
   const [inspectionsCount, setInspectionsCount] = useState(0);
   const [tbtCount, setTbtCount] = useState(0);
+  const [inductionsCount, setInductionsCount] = useState(0);
+  const [ppeCount, setPpeCount] = useState(0);
   const [activeWorkers, setActiveWorkers] = useState(0);
   const [manhourEntries, setManhourEntries] = useState([]);
   const [manhourSettings, setManhourSettings] = useState(null);
@@ -47,6 +49,8 @@ export default function DashboardPage() {
           manhoursRes,
           settingsRes,
           storeRes,
+          inductionsRes,
+          ppeRes,
         ] = await Promise.all([
           supabase.from('hazard_reports').select('id, status'),
           supabase.from('incident_reports').select('id', { count: 'exact', head: true }),
@@ -56,6 +60,8 @@ export default function DashboardPage() {
           supabase.from('manhour_entries').select('date, total_manhours'),
           supabase.from('manhour_settings').select('*').limit(1),
           fetchStoreItemsWithVariants(),
+          supabase.from('site_inductions').select('id', { count: 'exact', head: true }),
+          supabase.from('ppe_issues').select('id', { count: 'exact', head: true }),
         ]);
 
         if (hazardsRes.error) throw hazardsRes.error;
@@ -65,6 +71,11 @@ export default function DashboardPage() {
         if (workersRes.error) throw workersRes.error;
         if (manhoursRes.error) throw manhoursRes.error;
 
+        if (inductionsRes.error) throw inductionsRes.error;
+        if (ppeRes.error) throw ppeRes.error;
+
+        setInductionsCount(inductionsRes.count || 0);
+        setPpeCount(ppeRes.count || 0);
         setHazards(hazardsRes.data || []);
         setIncidentsCount(incidentsRes.count || 0);
         setInspectionsCount(inspectionsRes.count || 0);
@@ -210,6 +221,14 @@ export default function DashboardPage() {
         <Link to="/toolbox-talk/records" className="dash-card">
           <span className="dash-card-title">Toolbox talks</span>
           <span className="dash-card-value">{tbtCount}</span>
+        </Link>
+        <Link to="/site-induction/records" className="dash-card">
+          <span className="dash-card-title">Site inductions</span>
+          <span className="dash-card-value">{inductionsCount}</span>
+        </Link>
+        <Link to="/ppe-issue/records" className="dash-card">
+          <span className="dash-card-title">PPE issues</span>
+          <span className="dash-card-value">{ppeCount}</span>
         </Link>
       </div>
 

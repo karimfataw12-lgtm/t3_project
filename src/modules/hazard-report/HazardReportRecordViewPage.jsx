@@ -535,7 +535,7 @@ export default function HazardReportRecordViewPage() {
                 <input
                   className="f25-input f25-input-inline"
                   value={form.record_no}
-                  onChange={editUpdate('record_no')}
+                  readOnly
                 />
               </div>
             ) : (

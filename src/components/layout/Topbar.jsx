@@ -1,21 +1,43 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
-import { titleForPath, initialsFromName } from '../../lib/routeTitles';
+import { initialsFromName } from '../../lib/routeTitles';
 import './Topbar.css';
 
 const DEFAULT_NAME = 'A.K Fataw';
 
-export default function Topbar({ collapsed, onToggleCollapse, onOpenDrawer, title }) {
-  const location = useLocation();
+// separate component, so only this part re-renders as the clock ticks
+function Welcome({ name }) {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const hour = now.getHours();
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const date = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const time = now.toLocaleTimeString('en-GB');
+
+  return (
+    <div className="topbar-welcome">
+      <p className="topbar-greeting">{greeting}, {name}</p>
+      <p className="topbar-datetime">
+        <span>{date}</span>
+        <time className="topbar-clock">{time}</time>
+      </p>
+    </div>
+  );
+}
+
+export default function Topbar({ collapsed, onToggleCollapse, onOpenDrawer }) {
   const navigate = useNavigate();
   const [name, setName] = useState(() => localStorage.getItem('dk_user_name') || DEFAULT_NAME);
   const [menuOpen, setMenuOpen] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState(name);
   const menuRef = useRef(null);
-
-  const resolvedTitle = title || titleForPath(location.pathname);
 
   useEffect(() => {
     if (!localStorage.getItem('dk_user_name')) {
@@ -74,7 +96,7 @@ export default function Topbar({ collapsed, onToggleCollapse, onOpenDrawer, titl
           ☰
         </button>
 
-        <h1 className="topbar-title">{resolvedTitle}</h1>
+        <Welcome name={name} />
       </div>
 
       <div className="topbar-right" ref={menuRef}>

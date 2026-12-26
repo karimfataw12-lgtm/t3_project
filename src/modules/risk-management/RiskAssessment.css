@@ -47,6 +47,11 @@
 .app-content .ra001 table tbody { display: table-row-group; width: auto; }
 .app-content .ra001 #risk thead { position: sticky; top: 0; }
 
+.ra001 .label { white-space: pre-wrap; }
+.ra001 .brand { display: flex; flex-direction: column; align-items: center; min-width: 140px; text-align: center; }
+.ra001 h1 { flex: 1; }
+.ra001.editing textarea[aria-label*="."], .ra001.editing textarea[aria-label^="note"], .ra001.editing textarea[aria-label^="grp"], .ra001.editing textarea[aria-label^="head"], .ra001.editing textarea[aria-label="company"], .ra001.editing textarea[aria-label="photos"] { outline: 1px dashed #1463c4; background: #fff; color: #000; }
+
 @page ra001 { size: A4 landscape; margin: 8mm; }
 @media print {
   .ra001 { page: ra001; print-color-adjust: exact; -webkit-print-color-adjust: exact; }

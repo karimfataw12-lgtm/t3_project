@@ -190,3 +190,17 @@
 .ppe-add-item:hover {
   background: #eef3f7;
 }
+
+.app-content table.ppe-items th {
+  text-align: center;
+}
+
+/* undo the app-wide table rules in index.css so headings line up with cells */
+.app-content table.ppe-items { display: table; overflow: visible; white-space: normal; }
+.app-content table.ppe-items thead { display: table-header-group; width: auto; }
+.app-content table.ppe-items tbody { display: table-row-group; width: auto; }
+
+@media screen and (max-width: 800px) {
+  .ppe-items-wrap { overflow-x: auto; }
+  .app-content table.ppe-items { min-width: 720px; }
+}
