@@ -6,7 +6,7 @@ export default function AppFooter() {
   return (
     <footer className="app-footer no-print">
       <span className="app-footer-left">© {year} DKC</span>
-      <span className="app-footer-right">Developed by <span className="author">ThickteaDev</span></span>
+      <span className="app-footer-right">Developed by ThickteaDev</span>
     </footer>
   );
 }

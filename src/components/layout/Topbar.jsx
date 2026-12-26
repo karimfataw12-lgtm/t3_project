@@ -6,7 +6,7 @@ import './Topbar.css';
 
 const DEFAULT_NAME = 'A.K Fataw';
 
-export default function Topbar({ collapsed, onToggleCollapse, onOpenDrawer }) {
+export default function Topbar({ collapsed, onToggleCollapse, onOpenDrawer, title }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [name, setName] = useState(() => localStorage.getItem('dk_user_name') || DEFAULT_NAME);
@@ -15,7 +15,7 @@ export default function Topbar({ collapsed, onToggleCollapse, onOpenDrawer }) {
   const [nameDraft, setNameDraft] = useState(name);
   const menuRef = useRef(null);
 
-  const title = titleForPath(location.pathname);
+  const resolvedTitle = title || titleForPath(location.pathname);
 
   useEffect(() => {
     if (!localStorage.getItem('dk_user_name')) {
@@ -74,7 +74,7 @@ export default function Topbar({ collapsed, onToggleCollapse, onOpenDrawer }) {
           ☰
         </button>
 
-        <h1 className="topbar-title">{title}</h1>
+        <h1 className="topbar-title">{resolvedTitle}</h1>
       </div>
 
       <div className="topbar-right" ref={menuRef}>

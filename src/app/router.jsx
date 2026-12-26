@@ -2,38 +2,29 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import AppLayout from '../components/layout/AppLayout';
 import LoginPage from '../modules/auth/LoginPage';
 import DashboardPage from '../modules/dashboard/DashboardPage';
-
 import ToolboxTalkPage from '../modules/toolbox-talk/ToolboxTalkPage';
 import RecordsPage from '../modules/toolbox-talk/RecordsPage';
 import RecordViewPage from '../modules/toolbox-talk/RecordViewPage';
-
 import SiteInductionPage from '../modules/site-induction/SiteInductionPage';
 import SiteInductionRecordsPage from '../modules/site-induction/SiteInductionRecordsPage';
 import SiteInductionRecordViewPage from '../modules/site-induction/SiteInductionRecordViewPage';
-
 import PpeIssuePage from '../modules/ppe-issue/PpeIssuePage';
 import PpeIssueRecordsPage from '../modules/ppe-issue/PpeIssueRecordsPage';
 import PpeIssueRecordViewPage from '../modules/ppe-issue/PpeIssueRecordViewPage';
-
 import HazardReportPage from '../modules/hazard-report/HazardReportPage';
 import HazardReportRecordsPage from '../modules/hazard-report/HazardReportRecordsPage';
 import HazardReportRecordViewPage from '../modules/hazard-report/HazardReportRecordViewPage';
-
 import IncidentReportPage from '../modules/incident-report/IncidentReportPage';
 import IncidentReportRecordsPage from '../modules/incident-report/IncidentReportRecordsPage';
 import IncidentReportRecordViewPage from '../modules/incident-report/IncidentReportRecordViewPage';
-
 import SafetyInspectionPage from '../modules/safety-inspection/SafetyInspectionPage';
 import SafetyInspectionRecordsPage from '../modules/safety-inspection/SafetyInspectionRecordsPage';
 import SafetyInspectionRecordViewPage from '../modules/safety-inspection/SafetyInspectionRecordViewPage';
-
 import StorePage from '../modules/store/StorePage';
 import StockTab from '../modules/store/StockTab';
 import MovementsTab from '../modules/store/MovementsTab';
-
 import WorkerRegisterPage from '../modules/worker-register/WorkerRegisterPage';
 import ManhoursPage from '../modules/manhours/ManhoursPage';
-
 import ProtectedRoute from '../modules/auth/ProtectedRoute';
 
 export const router = createBrowserRouter([
@@ -79,8 +70,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <StockTab /> },
           { path: 'movements', element: <MovementsTab /> },
-          { path: 'records', element: <Navigate to="/store/movements" replace /> },
-          { path: 'records/:id', element: <Navigate to="/store/movements" replace /> },
+          { path: 'records', element: <Navigate to="movements" replace /> },
+          { path: 'records/:id', element: <Navigate to="movements" replace /> },
         ],
       },
 
@@ -88,4 +79,5 @@ export const router = createBrowserRouter([
       { path: 'manhours', element: <ManhoursPage /> },
     ],
   },
+  { path: '*', element: <Navigate to="/dashboard" replace /> },
 ]);
