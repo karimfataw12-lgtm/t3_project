@@ -359,7 +359,7 @@ export default function IncidentReportRecordViewPage() {
             {editing ? (
               <div className="f26-record-line">
                 <span>T3-F26-</span>
-                <input className="f26-input f26-input-inline" value={form.record_no} onChange={editUpdate('record_no')} />
+                <input className="f26-input f26-input-inline" value={form.record_no} readOnly />
               </div>
             ) : (
               <div className="f26v-value f26v-value-strong">T3-F26-{report.record_no || ''}</div>

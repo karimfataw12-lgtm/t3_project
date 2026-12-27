@@ -396,7 +396,7 @@ export default function SafetyInspectionRecordViewPage() {
             {editing ? (
               <div className="f28-record-line">
                 <span>T3-F28-</span>
-                <input className="f28-input f28-input-inline" value={form.record_no} onChange={editUpdate('record_no')} />
+                <input className="f28-input f28-input-inline" value={form.record_no} readOnly />
               </div>
             ) : (
               <div className="f28v-value f28v-value-strong">T3-F28-{inspection.record_no || ''}</div>

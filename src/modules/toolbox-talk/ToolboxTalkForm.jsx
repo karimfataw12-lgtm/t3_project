@@ -145,8 +145,9 @@ export default function ToolboxTalkForm() {
             <span>T3-F22-</span>
             <input
               className="tt-input tt-input-inline"
-              value={form.record_no}
-              onChange={update('record_no')}
+              value=''
+              placeholder='Assigned on save'
+              readOnly
             />
           </div>
         </div>

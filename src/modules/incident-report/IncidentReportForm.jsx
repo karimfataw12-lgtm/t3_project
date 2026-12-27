@@ -160,8 +160,9 @@ export default function IncidentReportForm() {
             <span>T3-F26-</span>
             <input
               className="f26-input f26-input-inline"
-              value={form.record_no}
-              onChange={update('record_no')}
+              value=''
+              placeholder='Assigned on save'
+              readOnly
             />
           </div>
         </div>

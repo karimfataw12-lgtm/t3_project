@@ -131,8 +131,9 @@ export default function PpeIssueForm() {
             <span>T3-F24-</span>
             <input
               className="ppe-input ppe-input-inline"
-              value={form.record_no}
-              onChange={update('record_no')}
+              value=''
+              placeholder='Assigned on save'
+              readOnly
             />
           </div>
         </div>

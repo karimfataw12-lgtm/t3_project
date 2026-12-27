@@ -165,8 +165,9 @@ export default function SafetyInspectionForm() {
             <span>T3-F28-</span>
             <input
               className="f28-input f28-input-inline"
-              value={form.record_no}
-              onChange={update('record_no')}
+              value=''
+              placeholder='Assigned on save'
+              readOnly
             />
           </div>
         </div>
