@@ -1,0 +1,77 @@
+/* Phone and small tablet layout. Screen only, so printing is unchanged. */
+@media screen and (max-width: 800px) {
+  .app-content { padding-left: 12px; padding-right: 12px; }
+
+  /* 1. wide tables scroll sideways inside their own box */
+  .app-content :has(> table):not(.ra001 *) {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  .app-content table:not(.ra001 table) { min-width: 620px; }
+  .app-content :is(.f25-actions, .f26-notif, .f28-findings, .tt-attendance, .si-attendees, .ppe-items):not(.ra001 *) {
+    min-width: 820px;
+  }
+
+  /* 2. pin the first column so you know which row you are on */
+  .app-content table:not(.ra001 table) :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+  }
+  .app-content table:not(.ra001 table) td:first-child {
+    background-color: #fff;
+    box-shadow: 1px 0 0 #cbd5dd;
+  }
+
+  /* number + name stay visible on attendance and PPE rows */
+  .app-content :is(.tt-attendance, .si-attendees, .ppe-items) :is(th, td):first-child {
+    width: 34px; min-width: 34px; max-width: 34px;
+  }
+  .app-content :is(.tt-attendance, .si-attendees, .ppe-items) tr > :is(th, td):nth-child(2) {
+    position: sticky;
+    left: 34px;
+    z-index: 1;
+    width: 130px;
+    box-shadow: 1px 0 0 #cbd5dd;
+  }
+  .app-content :is(.tt-attendance, .si-attendees, .ppe-items) td:nth-child(2) { background-color: #fff; }
+
+  /* 3. form fields stack in one column */
+  .app-content :is(
+    .f25-grid-2, .f25-grid-3, .f25-signoff, .f25v-closure,
+    .f26-grid-2, .f26-grid-3, .f26-signoff,
+    .f28-grid-2, .f28-grid-3, .f28-signoff,
+    .ppe-grid-2, .ppe-grid-3, .ppe-signoff,
+    .si-grid-2, .si-grid-3, .si-signoff,
+    .tt-grid-2, .tt-grid-3, .tt-signoff,
+    .mh-settings-grid, .dash-charts
+  ) { grid-template-columns: 1fr; }
+  .app-content :is(.dash-kpis, .dash-cards, .mh-cards) { grid-template-columns: repeat(2, 1fr); }
+
+  /* 4. finger-sized controls; 16px text stops iPhones zooming in */
+  .app-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea):not(.ra001 *) {
+    font-size: 16px;
+    min-height: 40px;
+  }
+  .app-content button:not(.ra001 *) { min-height: 40px; }
+  .app-content .ppe-itemline-remove { min-width: 40px; }
+}
+
+/* New ADded */
+/* low stock panel: only four short columns, so fit them on screen */
+@media screen and (max-width: 800px) {
+  .app-content table.dash-lowstock-table.dash-lowstock-table {
+    min-width: 0;
+  }
+
+  .dash-lowstock-table th:first-child {
+    width: 40%;
+  }
+
+  .dash-lowstock-table :is(th, td) {
+    padding-left: 4px;
+    padding-right: 4px;
+    overflow-wrap: anywhere;
+  }
+}
