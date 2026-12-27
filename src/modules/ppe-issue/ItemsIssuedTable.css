@@ -191,10 +191,6 @@
   background: #eef3f7;
 }
 
-.app-content table.ppe-items th {
-  text-align: center;
-}
-
 /* undo the app-wide table rules in index.css so headings line up with cells */
 .app-content table.ppe-items { display: table; overflow: visible; white-space: normal; }
 .app-content table.ppe-items thead { display: table-header-group; width: auto; }
@@ -204,3 +200,14 @@
   .ppe-items-wrap { overflow-x: auto; }
   .app-content table.ppe-items { min-width: 720px; }
 }
+
+.app-content table.ppe-items th { text-align: center; }
+
+/* store item picker */
+.ppe-stockline { display: flex; flex-direction: column; gap: 4px; padding: 4px 0; border-bottom: 1px dashed #cbd5dd; }
+.ppe-stockline select, .ppe-stockline input { font: inherit; padding: 4px; border: 1px solid #cbd5dd; border-radius: 4px; background: #fff; min-width: 0; }
+.ppe-stock-item { width: 100%; }
+.ppe-stock-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ppe-stock-detail input { width: 60px; }
+.ppe-stock-left { font-size: 11px; color: #5b6b78; }
+.ppe-stock-left.short { color: #b42318; font-weight: 700; }

@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadSignature } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
 import ItemsIssuedTable from './ItemsIssuedTable';
+import { fetchStoreItemsWithVariants } from '../../lib/storeApi';
 import SignOffSection from './SignOffSection';
 import './PpeIssueForm.css';
 
@@ -11,6 +12,7 @@ const EMPTY_ITEM = (row_no) => ({
   worker_name_id: '',
   item_and_size: '',
   qty: '',
+  lines: [],
   new_or_replacement: '',
   reason_old_item_returned: '',
   worker_initials: '',
@@ -49,6 +51,17 @@ export default function PpeIssueForm() {
     return (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
   }
 
+  const [stock, setStock] = useState([]);
+
+  const loadStock = () =>
+    fetchStoreItemsWithVariants()
+      .then(setStock)
+      .catch((err) => toast.error('Could not load store items', err.message));
+
+  useEffect(() => {
+    loadStock();
+  }, []);
+
   async function handleSave() {
     setSaving(true);
     try {
@@ -62,37 +75,32 @@ export default function PpeIssueForm() {
         supervisorUrl = await uploadSignature(signatureFiles.supervisor);
       }
 
-      const { data: issue, error: issueError } = await supabase
-        .from('ppe_issues')
-        .insert([{
-          ...form,
-          issued_by_signature_url: issuedByUrl,
-          supervisor_signature_url: supervisorUrl,
-          status: 'submitted',
-        }])
-        .select()
-        .single();
-
-      if (issueError) throw issueError;
-
       const rows = items
+        .map((it) => ({ ...it, lines: (it.lines || []).filter((l) => l.item_id) }))
         .filter(
           (it) =>
             it.worker_name_id ||
-            it.item_and_size ||
-            it.qty ||
+            it.lines.length ||
             it.new_or_replacement ||
             it.reason_old_item_returned ||
             it.worker_initials
-        )
-        .map((it) => ({ ...it, issue_id: issue.id }));
+        );
 
-      if (rows.length) {
-        const { error: itemsError } = await supabase
-          .from('ppe_issue_items')
-          .insert(rows);
-        if (itemsError) throw itemsError;
-      }
+      // one call: record, rows, movements and stock change together or not at all
+      const { error: saveError } = await supabase.rpc('save_ppe_issue', {
+        p_record: {
+          ...form,
+          date: form.date || null,
+          issued_by_date: form.issued_by_date || null,
+          supervisor_date: form.supervisor_date || null,
+          issued_by_signature_url: issuedByUrl,
+          supervisor_signature_url: supervisorUrl,
+          status: 'submitted',
+        },
+        p_rows: rows,
+      });
+      if (saveError) throw saveError;
+      loadStock();
 
       toast.success('PPE issue saved', 'The PPE issue and replacement record has been saved.');
       setForm(EMPTY);
@@ -166,7 +174,7 @@ export default function PpeIssueForm() {
       {/* Items issued */}
       <section className="ppe-section">
         <h2 className="ppe-section-title">Items issued</h2>
-        <ItemsIssuedTable rows={items} onChange={setItems} />
+        <ItemsIssuedTable rows={items} stock={stock} onChange={setItems} />
       </section>
 
       {/* Row 3 */}

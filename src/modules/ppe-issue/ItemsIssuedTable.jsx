@@ -1,85 +1,55 @@
-import { useEffect, useRef } from 'react';
 import './ItemsIssuedTable.css';
 
-function ItemListEditor({ value, onChange }) {
-  const lines = (value || '').split('\n');
-  const inputsRef = useRef([]);
-  const focusNextRef = useRef(null);
-
-  useEffect(() => {
-    if (focusNextRef.current !== null) {
-      const idx = focusNextRef.current;
-      focusNextRef.current = null;
-      const el = inputsRef.current[idx];
-      if (el) el.focus();
-    }
-  }, [value]);
-
-  function setLine(index, text) {
-    const next = [...lines];
-    next[index] = text;
-    onChange(next.join('\n'));
-  }
-
-  function addLine(afterIndex) {
-    const next = [...lines];
-    next.splice(afterIndex + 1, 0, '');
-    onChange(next.join('\n'));
-    focusNextRef.current = afterIndex + 1;
-  }
-
-  function removeLine(index) {
-    const next = lines.filter((_, i) => i !== index);
-    onChange(next.length ? next.join('\n') : '');
-  }
+function StockLines({ lines, stock, onChange }) {
+  const list = lines.length ? lines : [{ item_id: '', variant_id: '', qty: '' }];
+  const set = (i, patch) => onChange(list.map((l, n) => (n === i ? { ...l, ...patch } : l)));
 
   return (
     <div className="ppe-itemlist">
-      {lines.map((line, idx) => (
-        <div className="ppe-itemline" key={idx}>
-          <input
-            ref={(el) => {
-              inputsRef.current[idx] = el;
-            }}
-            className="ppe-itemline-input"
-            value={line}
-            onChange={(e) => setLine(idx, e.target.value)}
-            placeholder={idx === 0 ? 'e.g. Safety helmet – M' : 'Next PPE item – size'}
-          />
-          <button
-            type="button"
-            className="ppe-itemline-add no-print"
-            onClick={() => addLine(idx)}
-            aria-label="Add item line"
-            title="Add item"
-          >
-            +
-          </button>
-          {lines.length > 1 && (
-            <button
-              type="button"
-              className="ppe-itemline-remove no-print"
-              onClick={() => removeLine(idx)}
-              aria-label="Remove item line"
-              title="Remove item"
-            >
-              ✕
-            </button>
-          )}
-        </div>
-      ))}
-      {/* <button
-        type="button"
-        className="ppe-itemlist-addall no-print"
-        onClick={() => addLine(lines.length - 1)}
-      >
-        + Add PPE item
-      </button> */}
+      {list.map((line, i) => {
+        const item = stock.find((s) => String(s.id) === line.item_id);
+        const variants = item?.store_item_variants || [];
+        const variant = variants.find((v) => String(v.id) === line.variant_id);
+        const left = !item ? null : item.has_sizes ? variant?.quantity : item.quantity;
+
+        return (
+          <div className="ppe-stockline" key={i}>
+            <select className="ppe-stock-item" value={line.item_id}
+              onChange={(e) => set(i, { item_id: e.target.value, variant_id: '', qty: line.qty || '1' })}>
+              <option value="">Choose PPE…</option>
+              {stock.map((s) => <option key={s.id} value={String(s.id)}>{s.description}</option>)}
+            </select>
+            <div className="ppe-stock-detail">
+              {item?.has_sizes && (
+                <select value={line.variant_id} onChange={(e) => set(i, { variant_id: e.target.value })}>
+                  <option value="">Size…</option>
+                  {variants.map((v) => <option key={v.id} value={String(v.id)}>{v.size}</option>)}
+                </select>
+              )}
+              <input type="number" min="1" step="1" aria-label="Quantity" placeholder="Qty"
+                value={line.qty} onChange={(e) => set(i, { qty: e.target.value })} />
+              {left != null && (
+                <span className={Number(line.qty) > Number(left) ? 'ppe-stock-left short no-print' : 'ppe-stock-left no-print'}>
+                  {left} in stock
+                </span>
+              )}
+              {list.length > 1 && (
+                <button type="button" className="ppe-itemline-remove no-print" title="Remove item"
+                  onClick={() => onChange(list.filter((_, n) => n !== i))}>✕</button>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      <button type="button" className="ppe-itemlist-addall no-print"
+        onClick={() => onChange([...list, { item_id: '', variant_id: '', qty: '' }])}>
+        + Add PPE
+      </button>
     </div>
   );
 }
 
-export default function ItemsIssuedTable({ rows, onChange }) {
+export default function ItemsIssuedTable({ rows, stock, onChange }) {
   function updateRow(index, field) {
     return (value) => {
       const next = rows.map((r, i) =>
@@ -139,16 +109,18 @@ export default function ItemsIssuedTable({ rows, onChange }) {
                 />
               </td>
               <td className="ppe-cell-item">
-                <ItemListEditor
-                  value={row.item_and_size}
-                  onChange={updateRow(index, 'item_and_size')}
+                <StockLines
+                  lines={row.lines || []}
+                  stock={stock}
+                  onChange={updateRow(index, 'lines')}
                 />
               </td>
               <td>
                 <input
                   className="ppe-cell-input"
-                  value={row.qty}
-                  onChange={(e) => updateRow(index, 'qty')(e.target.value)}
+                  value={(row.lines || []).reduce((n, l) => n + (l.item_id ? Number(l.qty) || 0 : 0), 0) || ''}
+                  readOnly
+                  title="Total of the items"
                 />
               </td>
               <td>

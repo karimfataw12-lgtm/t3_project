@@ -59,16 +59,13 @@ export default function PpeIssueRecordViewPage() {
         issue.supervisor_signature_url,
       ].filter(Boolean);
 
-      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
-
-      const { error: delError } = await supabase
-        .from('ppe_issues')
-        .delete()
-        .eq('id', id);
-
+      // returns the stock, then deletes the record, in one step
+      const { error: delError } = await supabase.rpc('delete_ppe_issue', { p_id: id });
       if (delError) throw delError;
 
-      toast.success('Record deleted', 'The PPE issue, items, and signatures were removed.');
+      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
+
+      toast.success('Record deleted', 'Record removed and its stock returned to the store.');
       navigate('/ppe-issue/records');
     } catch (err) {
       toast.error('Delete failed', err.message || 'Please try again.');
