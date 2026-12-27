@@ -3,8 +3,6 @@ import { supabase } from '../../lib/supabase';
 import {
   MOVEMENT_TYPES,
   fetchStoreItemsWithVariants,
-  applyMovementToStock,
-  reverseMovementFromStock,
 } from '../../lib/storeApi';
 import useToast from '../../components/ui/useToast';
 import ConfirmModal from '../../components/ui/ConfirmModal';
@@ -175,27 +173,13 @@ export default function MovementsTab() {
 
     setSaving(true);
     try {
-      if (editingMovement) {
-        await reverseMovementFromStock(editingMovement);
-
-        const { error } = await supabase
-          .from('store_movements')
-          .update(payload)
-          .eq('id', editingMovement.id);
-        if (error) throw error;
-
-        await applyMovementToStock(payload);
-
-        toast.success('Movement updated', 'Stock quantity adjusted.');
-      } else {
-        const { error } = await supabase.from('store_movements').insert([payload]);
-        if (error) throw error;
-
-        await applyMovementToStock(payload);
-
-        toast.success('Movement saved', 'Stock quantity updated.');
-      }
-
+      // one call: the movement and the stock total change together or not at all
+      const { error } = await supabase.rpc('save_stock_movement', {
+        p_id: editingMovement ? editingMovement.id : null,
+        p_movement: payload,
+      });
+      if (error) throw error;
+      toast.success(editingMovement ? 'Movement updated' : 'Movement saved', 'Stock quantity updated.');
       closeModal();
       await load();
     } catch (err) {
@@ -209,14 +193,11 @@ export default function MovementsTab() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await reverseMovementFromStock(deleteTarget);
-
-      const { error } = await supabase
-        .from('store_movements')
-        .delete()
-        .eq('id', deleteTarget.id);
+      const { error } = await supabase.rpc('save_stock_movement', {
+        p_id: deleteTarget.id,
+        p_movement: null,
+      });
       if (error) throw error;
-
       toast.success('Movement deleted', 'Stock quantity reversed.');
       setDeleteTarget(null);
       await load();

@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import { supabase } from '../../lib/supabase';
 import './Sidebar.css';
 
 const links = [
@@ -19,11 +18,6 @@ const links = [
 ];
 
 export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
-  async function handleLogout() {
-    await supabase.auth.signOut();
-    window.location.href = '/login';
-  }
-
   return (
     <aside
       className={[
@@ -58,12 +52,6 @@ export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
         ))}
       </nav>
 
-      <div className="sidebar-footer">
-        <button className="sidebar-logout" onClick={handleLogout} title="Sign out">
-          <span className="sidebar-logout-icon">⏻</span>
-          <span className="sidebar-logout-text">Sign out</span>
-        </button>
-      </div>
     </aside>
   );
 }

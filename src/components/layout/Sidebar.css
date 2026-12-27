@@ -223,3 +223,11 @@
     padding: 10px 12px;
   }
 }
+/* let the module list scroll when the screen is short */
+.sidebar-nav {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+.sidebar-link { flex-shrink: 0; }
