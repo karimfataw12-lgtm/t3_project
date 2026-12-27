@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import SignatureModal from './SignatureModal';
 import './SignatureCell.css';
+import StoredImg from './StoredImg';
 
 export default function SignatureCell({
   typed = '',
@@ -21,7 +22,7 @@ export default function SignatureCell({
     <div className="sigcell">
       <button type="button" className="sigcell-trigger" onClick={() => setOpen(true)}>
         {preview ? (
-          <img src={preview} alt="Signature" className="sigcell-img" />
+          <StoredImg src={preview} alt="Signature" className="sigcell-img" />
         ) : typed ? (
           <span className="sigcell-typed">{typed}</span>
         ) : (

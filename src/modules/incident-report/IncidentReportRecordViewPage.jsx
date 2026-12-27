@@ -10,6 +10,7 @@ import SignatureCell from '../../components/ui/SignatureCell';
 import useToast from '../../components/ui/useToast';
 import './IncidentReportRecordViewPage.css';
 import './IncidentReportPrint.css';
+import StoredImg from '../../components/ui/StoredImg';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -634,7 +635,7 @@ export default function IncidentReportRecordViewPage() {
                 onApply={(payload) => handleEditSignature('reported_by', payload)}
               />
             ) : report.reported_by_signature_url ? (
-              <img src={report.reported_by_signature_url} alt="Signature" className="f26v-sig-img" />
+              <StoredImg src={report.reported_by_signature_url} alt="Signature" className="f26v-sig-img" />
             ) : (
               <span className="f26v-sig-typed">{report.reported_by_signature || ''}</span>
             )}
@@ -663,7 +664,7 @@ export default function IncidentReportRecordViewPage() {
                 onApply={(payload) => handleEditSignature('safety_officer', payload)}
               />
             ) : report.safety_officer_signature_url ? (
-              <img src={report.safety_officer_signature_url} alt="Signature" className="f26v-sig-img" />
+              <StoredImg src={report.safety_officer_signature_url} alt="Signature" className="f26v-sig-img" />
             ) : (
               <span className="f26v-sig-typed">{report.safety_officer_signature || ''}</span>
             )}
@@ -692,7 +693,7 @@ export default function IncidentReportRecordViewPage() {
                 onApply={(payload) => handleEditSignature('manager', payload)}
               />
             ) : report.manager_signature_url ? (
-              <img src={report.manager_signature_url} alt="Signature" className="f26v-sig-img" />
+              <StoredImg src={report.manager_signature_url} alt="Signature" className="f26v-sig-img" />
             ) : (
               <span className="f26v-sig-typed">{report.manager_signature || ''}</span>
             )}

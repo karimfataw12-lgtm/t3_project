@@ -12,6 +12,7 @@ import LOGO from './logo.png';
 import RISK_KEY from './rating-key.png';
 import { TABS } from './tabs';
 import './RiskAssessment.css';
+import StoredImg from '../../components/ui/StoredImg';
 
 // signature boxes: team, approvals, attendance register, facilitator
 const SIG = /^(ts\d|a\ds|r\d+_[13]|fs)$/;
@@ -46,7 +47,7 @@ function Sheet({ doc, name, t, logo, values, set, sigs, sign }) {
     <>
       <header>
         <h1>{t(`${name}.title`, doc.title)}</h1>
-        <div className="brand"><img src={logo || LOGO} alt="Company logo" /><b>{t('company', 'DK Construction')}</b></div>
+        <div className="brand"><StoredImg src={logo || LOGO} alt="Company logo" /><b>{t('company', 'DK Construction')}</b></div>
       </header>
       <div className="doc">{doc.meta.map((m, i) => <b key={i}>{t(`${name}.meta${i}`, m)}</b>)}</div>
       <table><tbody>

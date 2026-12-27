@@ -6,6 +6,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal';
 import './RecordViewPage.css';
 import './ToolboxTalkPrint.css';
 import useToast from '../../components/ui/useToast';
+import StoredImg from '../../components/ui/StoredImg';
 
 export default function RecordViewPage() {
   const { id } = useParams();
@@ -216,7 +217,7 @@ export default function RecordViewPage() {
                     <td className="rv-cell">{row.trade_or_company || ''}</td>
                     <td className="rv-cell rv-cell-sig">
                       {row.signature_url ? (
-                        <img src={row.signature_url} alt="Signature" className="rv-sig-img" />
+                        <StoredImg src={row.signature_url} alt="Signature" className="rv-sig-img" />
                       ) : (
                         <span className="rv-sig-typed">{row.signature_text || ''}</span>
                       )}
@@ -238,7 +239,7 @@ export default function RecordViewPage() {
             <span className="tt-signoff-label">Talk led by</span>
             <span className="tt-signoff-sub">Signature</span>
             {talk.led_by_signature_url ? (
-              <img src={talk.led_by_signature_url} alt="Signature" className="rv-sig-img" />
+              <StoredImg src={talk.led_by_signature_url} alt="Signature" className="rv-sig-img" />
             ) : (
               <span className="rv-sig-typed">{talk.led_by_signature || ''}</span>
             )}
@@ -252,7 +253,7 @@ export default function RecordViewPage() {
             <span className="tt-signoff-label">Supervisor / safety check</span>
             <span className="tt-signoff-sub">Signature</span>
             {talk.supervisor_signature_url ? (
-              <img src={talk.supervisor_signature_url} alt="Signature" className="rv-sig-img" />
+              <StoredImg src={talk.supervisor_signature_url} alt="Signature" className="rv-sig-img" />
             ) : (
               <span className="rv-sig-typed">{talk.supervisor_signature || ''}</span>
             )}

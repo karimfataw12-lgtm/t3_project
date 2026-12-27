@@ -13,6 +13,7 @@ import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import useToast from '../../components/ui/useToast';
 import './HazardReportRecordViewPage.css';
 import './HazardReportPrint.css';
+import StoredImg from '../../components/ui/StoredImg';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -793,7 +794,7 @@ export default function HazardReportRecordViewPage() {
                 {report.related_report_evidence?.length > 0 && (
                   <div className="f25v-evidence">
                     {report.related_report_evidence.map((url) => (
-                      <img key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
+                      <StoredImg key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
                     ))}
                   </div>
                 )}
@@ -817,7 +818,7 @@ export default function HazardReportRecordViewPage() {
                 {report.outstanding_closure_evidence?.length > 0 && (
                   <div className="f25v-evidence">
                     {report.outstanding_closure_evidence.map((url) => (
-                      <img key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
+                      <StoredImg key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
                     ))}
                   </div>
                 )}
@@ -839,7 +840,7 @@ export default function HazardReportRecordViewPage() {
                 onApply={(payload) => handleEditSignature('reported_by', payload)}
               />
             ) : report.reported_by_signature_url ? (
-              <img src={report.reported_by_signature_url} alt="Signature" className="f25v-sig-img" />
+              <StoredImg src={report.reported_by_signature_url} alt="Signature" className="f25v-sig-img" />
             ) : (
               <span className="f25v-sig-typed">{report.reported_by_signature || ''}</span>
             )}
@@ -868,7 +869,7 @@ export default function HazardReportRecordViewPage() {
                 onApply={(payload) => handleEditSignature('safety_review', payload)}
               />
             ) : report.safety_review_signature_url ? (
-              <img src={report.safety_review_signature_url} alt="Signature" className="f25v-sig-img" />
+              <StoredImg src={report.safety_review_signature_url} alt="Signature" className="f25v-sig-img" />
             ) : (
               <span className="f25v-sig-typed">{report.safety_review_signature || ''}</span>
             )}
@@ -897,7 +898,7 @@ export default function HazardReportRecordViewPage() {
                 onApply={(payload) => handleEditSignature('closeout', payload)}
               />
             ) : report.closeout_signature_url ? (
-              <img src={report.closeout_signature_url} alt="Signature" className="f25v-sig-img" />
+              <StoredImg src={report.closeout_signature_url} alt="Signature" className="f25v-sig-img" />
             ) : (
               <span className="f25v-sig-typed">{report.closeout_signature || ''}</span>
             )}

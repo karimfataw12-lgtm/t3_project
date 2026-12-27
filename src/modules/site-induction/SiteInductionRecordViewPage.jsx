@@ -6,6 +6,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal';
 import useToast from '../../components/ui/useToast';
 import './SiteInductionRecordViewPage.css';
 import './SiteInductionPrint.css';
+import StoredImg from '../../components/ui/StoredImg';
 
 export default function SiteInductionRecordViewPage() {
   const { id } = useParams();
@@ -215,7 +216,7 @@ export default function SiteInductionRecordViewPage() {
                     <td className="siv-cell">{row.date_expiry || ''}</td>
                     <td className="siv-cell siv-cell-sig">
                       {row.signature_url ? (
-                        <img src={row.signature_url} alt="Signature" className="siv-sig-img" />
+                        <StoredImg src={row.signature_url} alt="Signature" className="siv-sig-img" />
                       ) : (
                         <span className="siv-sig-typed">{row.signature_text || ''}</span>
                       )}
@@ -249,7 +250,7 @@ export default function SiteInductionRecordViewPage() {
             <span className="si-signoff-label">Induction led by</span>
             <span className="si-signoff-sub">Signature</span>
             {induction.led_by_signature_url ? (
-              <img src={induction.led_by_signature_url} alt="Signature" className="siv-sig-img" />
+              <StoredImg src={induction.led_by_signature_url} alt="Signature" className="siv-sig-img" />
             ) : (
               <span className="siv-sig-typed">{induction.led_by_signature || ''}</span>
             )}
@@ -263,7 +264,7 @@ export default function SiteInductionRecordViewPage() {
             <span className="si-signoff-label">Host / supervisor</span>
             <span className="si-signoff-sub">Signature</span>
             {induction.host_signature_url ? (
-              <img src={induction.host_signature_url} alt="Signature" className="siv-sig-img" />
+              <StoredImg src={induction.host_signature_url} alt="Signature" className="siv-sig-img" />
             ) : (
               <span className="siv-sig-typed">{induction.host_signature || ''}</span>
             )}

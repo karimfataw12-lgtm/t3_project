@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import './EvidenceUpload.css';
+import StoredImg from './StoredImg';
 
 export default function EvidenceUpload({
   urls = [],
@@ -27,7 +28,7 @@ export default function EvidenceUpload({
       <div className="evu-list">
         {urls.map((url) => (
           <div className="evu-thumb" key={url}>
-            <img src={url} alt="Evidence" />
+            <StoredImg src={url} alt="Evidence" />
             <button
               type="button"
               className="evu-remove no-print"

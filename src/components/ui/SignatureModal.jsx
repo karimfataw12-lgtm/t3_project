@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import './SignatureModal.css';
+import StoredImg from './StoredImg';
 
 export default function SignatureModal({
   open,
@@ -113,7 +114,7 @@ export default function SignatureModal({
           {previewUrl && (
             <div className="sigmodal-preview">
               <span className="sigmodal-preview-label">Preview</span>
-              <img src={previewUrl} alt="Signature preview" className="sigmodal-preview-img" />
+              <StoredImg src={previewUrl} alt="Signature preview" className="sigmodal-preview-img" />
             </div>
           )}
 

@@ -6,6 +6,7 @@ import ConfirmModal from '../../components/ui/ConfirmModal';
 import useToast from '../../components/ui/useToast';
 import './PpeIssueRecordViewPage.css';
 import './PpeIssuePrint.css';
+import StoredImg from '../../components/ui/StoredImg';
 
 export default function PpeIssueRecordViewPage() {
   const { id } = useParams();
@@ -219,7 +220,7 @@ export default function PpeIssueRecordViewPage() {
             <span className="ppe-signoff-label">Issued by</span>
             <span className="ppe-signoff-sub">Signature</span>
             {issue.issued_by_signature_url ? (
-              <img src={issue.issued_by_signature_url} alt="Signature" className="ppev-sig-img" />
+              <StoredImg src={issue.issued_by_signature_url} alt="Signature" className="ppev-sig-img" />
             ) : (
               <span className="ppev-sig-typed">{issue.issued_by_signature || ''}</span>
             )}
@@ -233,7 +234,7 @@ export default function PpeIssueRecordViewPage() {
             <span className="ppe-signoff-label">Supervisor / safety check</span>
             <span className="ppe-signoff-sub">Signature</span>
             {issue.supervisor_signature_url ? (
-              <img src={issue.supervisor_signature_url} alt="Signature" className="ppev-sig-img" />
+              <StoredImg src={issue.supervisor_signature_url} alt="Signature" className="ppev-sig-img" />
             ) : (
               <span className="ppev-sig-typed">{issue.supervisor_signature || ''}</span>
             )}
