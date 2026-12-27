@@ -35,12 +35,34 @@ const rating = (n) => {
   return [r, r <= 6 ? 'L' : r <= 12 ? 'M' : 'H'];
 };
 
-const Row = memo(function Row({ row, i, values, set }) {
-  const val = (j) => values[`x${i}_${j}`] ?? row[j];
-  const cell = (j) => <td key={j} className={(j > 3 && j < 7) || (j > 7 && j < 11) ? 'n' : ''}><Field k={`x${i}_${j}`} value={val(j)} set={set} /></td>;
-  const rr = (from) => { const [r, c] = rating([val(from), val(from + 1), val(from + 2)]); return <td className={'rr ' + c}>{r}</td>; };
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// the activity table belongs to each assessment. Records saved before rows were
+// editable are rebuilt from the original list plus whatever was typed.
+const buildRows = (d) => d.rows || ROWS.map((row, i) => (typeof row === 'string'
+  ? { id: uid(), group: d.text?.[`grp${i}`] ?? row }
+  : { id: uid(), cells: row.map((c, j) => d.values?.[`x${i}_${j}`] ?? c) }));
+
+function Tools({ id, act }) {
+  const b = (label, type, title) => <button type="button" className="ra-tool" title={title} onClick={() => act(type, id)}>{label}</button>;
+  return (
+    <div className="ra-tools no">
+      {b('↑', 'up', 'Move up')}{b('↓', 'down', 'Move down')}{b('+ Row', 'row', 'Add a row below')}
+      {b('+ Section', 'section', 'Add a section below')}{b('✕', 'delete', 'Delete')}
+    </div>
+  );
+}
+
+const Row = memo(function Row({ row, editing, setCell, act }) {
+  const cell = (j) => (
+    <td key={j} className={(j > 3 && j < 7) || (j > 7 && j < 11) ? 'n' : ''}>
+      <Field k={`${row.id}_${j}`} value={row.cells[j]} set={(_, v) => setCell(row.id, j, v)} />
+      {j === 0 && editing && <Tools id={row.id} act={act} />}
+    </td>
+  );
+  const rr = (from) => { const [r, c] = rating(row.cells.slice(from, from + 3)); return <td className={'rr ' + c}>{r}</td>; };
   return <tr>{[0, 1, 2, 3, 4, 5, 6].map(cell)}{rr(4)}{[7, 8, 9, 10].map(cell)}{rr(8)}{[11, 12].map(cell)}</tr>;
-}, (a, b) => a.row.every((_, j) => a.values[`x${a.i}_${j}`] === b.values[`x${b.i}_${j}`]));
+});
 
 function Sheet({ doc, name, t, logo, values, set, sigs, sign }) {
   return (
@@ -73,7 +95,7 @@ function RiskAssessmentForm({ id }) {
   const toast = useToast();
   const navigate = useNavigate();
   const [tab, setTab] = useState('cover');
-  const [doc, setDoc] = useState(EMPTY);
+  const [doc, setDoc] = useState(() => (id ? EMPTY : { ...EMPTY, rows: buildRows(EMPTY) }));
   const [loading, setLoading] = useState(Boolean(id));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -84,7 +106,10 @@ function RiskAssessmentForm({ id }) {
     if (!id) return;
     supabase.from('risk_assessments').select('data').eq('id', id).single().then(({ data, error: e }) => {
       if (e) setError(e.message);
-      else setDoc({ ...EMPTY, ...data.data });
+      else {
+        const saved = { ...EMPTY, ...data.data };
+        setDoc({ ...saved, rows: buildRows(saved) });
+      }
       setLoading(false);
     });
   }, [id]);
@@ -92,6 +117,27 @@ function RiskAssessmentForm({ id }) {
   const set = useCallback((k, v) => setDoc((d) => ({ ...d, values: { ...d.values, [k]: v } })), []);
 
   const setText = useCallback((k, v) => setDoc((d) => ({ ...d, text: { ...d.text, [k]: v } })), []);
+  const setCell = useCallback((rowId, j, v) => setDoc((d) => ({
+    ...d,
+    rows: d.rows.map((r) => (r.id === rowId ? { ...r, cells: r.cells.map((c, n) => (n === j ? v : c)) } : r)),
+  })), []);
+
+  const act = useCallback((type, rowId) => {
+    if (type === 'delete') toast.success('Deleted', 'Click Save to keep this change.');
+    setDoc((d) => {
+      const rows = [...d.rows];
+      const i = rows.findIndex((r) => r.id === rowId);
+      if (type === 'delete') rows.splice(i, 1);
+      if (type === 'row') rows.splice(i + 1, 0, { id: uid(), cells: Array(13).fill('') });
+      if (type === 'section') rows.splice(i + 1, 0, { id: uid(), group: 'New section' });
+      const to = type === 'up' ? i - 1 : type === 'down' ? i + 1 : -1;
+      if (to >= 0 && to < rows.length) [rows[i], rows[to]] = [rows[to], rows[i]];
+      return { ...d, rows };
+    });
+  }, []);
+
+  const setGroup = (rowId, v) => setDoc((d) => ({ ...d, rows: d.rows.map((r) => (r.id === rowId ? { ...r, group: v } : r)) }));
+
   // a heading or label: an input while editing, plain text otherwise
   const t = (k, fallback) => {
     const value = doc.text[k] ?? fallback;
@@ -185,9 +231,20 @@ function RiskAssessmentForm({ id }) {
                 <tr>{[...'FPS', 'RR', ...'FPS', 'RR'].map((h, i) => <th key={i}>{h}</th>)}</tr>
               </thead>
               <tbody>
-                {ROWS.map((row, i) => typeof row === 'string'
-                  ? <tr key={i}><td className="grp" colSpan={15}>{t(`grp${i}`, row)}</td></tr>
-                  : <Row key={i} row={row} i={i} values={doc.values} set={set} />)}
+                {(doc.rows || []).map((row) => (row.cells
+                  ? <Row key={row.id} row={row} editing={editing} setCell={setCell} act={act} />
+                  : (
+                    <tr key={row.id}>
+                      <td className="grp" colSpan={15}>
+                        {editing
+                          ? <><Field k={`grp_${row.id}`} value={row.group} set={(_, v) => setGroup(row.id, v)} /><Tools id={row.id} act={act} /></>
+                          : <span className="label">{row.group}</span>}
+                      </td>
+                    </tr>
+                  )))}
+                {!doc.rows?.length && editing && (
+                  <tr><td colSpan={15}>{btn('+ Add first section', () => setDoc((d) => ({ ...d, rows: [{ id: uid(), group: 'New section' }] })))}</td></tr>
+                )}
               </tbody>
             </table>
           </div>
