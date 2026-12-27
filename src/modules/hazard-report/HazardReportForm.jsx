@@ -92,9 +92,14 @@ export default function HazardReportForm() {
       }
 
 
-      const { data: report, error: reportError } = await supabase
-        .from('hazard_reports')
-        .insert([{
+      const filled = actions.filter(
+        (r) => r.action_required || r.responsible_person || r.due_date_time || r.evidence_date_checked
+      );
+
+      // one call: the report and its actions save together or not at all
+      const { data: report, error: saveError } = await supabase.rpc('save_hazard_report', {
+        p_id: null,
+        p_report: {
           ...form,
           reported_by_date: form.reported_by_date || null,
           safety_review_date: form.safety_review_date || null,
@@ -104,35 +109,10 @@ export default function HazardReportForm() {
           closeout_signature_url: closeoutUrl,
           related_report_evidence: relatedEvidence,
           outstanding_closure_evidence: closureEvidence,
-        }])
-        .select()
-        .single();
-
-
-      
-
-      
-
-
-
-      if (reportError) throw reportError;
-
-      const rows = actions
-        .filter(
-          (r) =>
-            r.action_required ||
-            r.responsible_person ||
-            r.due_date_time ||
-            r.evidence_date_checked
-        )
-        .map((r) => ({ ...r, report_id: report.id }));
-
-      if (rows.length) {
-        const { error: aError } = await supabase
-          .from('hazard_report_actions')
-          .insert(rows);
-        if (aError) throw aError;
-      }
+        },
+        p_actions: filled,
+      });
+      if (saveError) throw saveError;
 
       toast.success('Report saved', `Saved as T3-F25-${report.record_no}.`);
       setForm(EMPTY);

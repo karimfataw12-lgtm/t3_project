@@ -81,9 +81,19 @@ export default function SafetyInspectionForm() {
         closeoutUrl = await uploadSignature(signatureFiles.closeout);
       }
 
-    const { data: inspection, error: insError } = await supabase
-      .from('safety_inspections')
-      .insert([{
+    const filled = findings.filter((r) =>
+            r.location_finding ||
+            r.priority ||
+            r.immediate_action ||
+            r.owner_due_date ||
+            r.evidence_date_verifier ||
+            (r.evidence_urls && r.evidence_urls.length));
+
+      // one call: the record and its rows save together or not at all
+      const { error: saveError } = await supabase.rpc('save_with_rows', {
+        p_form: 'safety_inspection',
+        p_id: null,
+        p_record: {
         ...form,
         inspected_by_date: form.inspected_by_date || null,
         supervisor_date: form.supervisor_date || null,
@@ -93,30 +103,10 @@ export default function SafetyInspectionForm() {
         closeout_signature_url: closeoutUrl,
         closed_items_evidence: closedEvidence,
         status: 'submitted',
-      }])
-      .select()
-      .single();
-
-      if (insError) throw insError;
-
-      const rows = findings
-        .filter(
-          (r) =>
-            r.location_finding ||
-            r.priority ||
-            r.immediate_action ||
-            r.owner_due_date ||
-            r.evidence_date_verifier ||
-            (r.evidence_urls && r.evidence_urls.length)
-        )
-        .map((r) => ({ ...r, inspection_id: inspection.id }));
-
-      if (rows.length) {
-        const { error: fError } = await supabase
-          .from('safety_inspection_findings')
-          .insert(rows);
-        if (fError) throw fError;
-      }
+      },
+        p_rows: filled,
+      });
+      if (saveError) throw saveError;
 
       toast.success('Inspection saved', 'The safety inspection and actions have been saved.');
       setForm(EMPTY);

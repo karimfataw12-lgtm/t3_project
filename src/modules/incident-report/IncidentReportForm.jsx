@@ -85,9 +85,17 @@ export default function IncidentReportForm() {
         managerUrl = await uploadSignature(signatureFiles.manager);
       }
 
-      const { data: report, error: reportError } = await supabase
-        .from('incident_reports')
-        .insert([{
+      const filled = notifications.filter((n) =>
+            n.person_org_notified ||
+            n.notified_by ||
+            n.date_time ||
+            n.method_reference);
+
+      // one call: the record and its rows save together or not at all
+      const { error: saveError } = await supabase.rpc('save_with_rows', {
+        p_form: 'incident_report',
+        p_id: null,
+        p_record: {
           ...form,
           date: form.date || null,
           due_date: form.due_date || null,
@@ -97,28 +105,10 @@ export default function IncidentReportForm() {
           reported_by_signature_url: reportedUrl,
           safety_officer_signature_url: safetyUrl,
           manager_signature_url: managerUrl,
-        }])
-        .select()
-        .single();
-
-      if (reportError) throw reportError;
-
-      const rows = notifications
-        .filter(
-          (n) =>
-            n.person_org_notified ||
-            n.notified_by ||
-            n.date_time ||
-            n.method_reference
-        )
-        .map((n) => ({ ...n, report_id: report.id }));
-
-      if (rows.length) {
-        const { error: nError } = await supabase
-          .from('incident_notifications')
-          .insert(rows);
-        if (nError) throw nError;
-      }
+        },
+        p_rows: filled,
+      });
+      if (saveError) throw saveError;
 
       toast.success('Incident report saved', 'The confidential incident report has been saved.');
       setForm(EMPTY);

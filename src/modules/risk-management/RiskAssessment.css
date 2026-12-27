@@ -63,3 +63,11 @@
   .app-content .ra001 #risk thead, .ra001 #risk tbody td:first-child { position: static; }
   .ra001 tr { break-inside: avoid; }
 }
+
+/* keep HIRA text inside its own column */
+.app-content .ra001 #risk th,
+.app-content .ra001 #risk td,
+.app-content .ra001 #risk textarea {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

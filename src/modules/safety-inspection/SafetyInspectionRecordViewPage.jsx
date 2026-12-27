@@ -13,6 +13,7 @@ import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import useToast from '../../components/ui/useToast';
 import './SafetyInspectionRecordViewPage.css';
 import './SafetyInspectionPrint.css';
+import StoredImg from '../../components/ui/StoredImg';
 
 const EMPTY_FINDING = (row_no) => ({
   row_no,
@@ -91,15 +92,15 @@ export default function SafetyInspectionRecordViewPage() {
         ...findings.flatMap((f) => f.evidence_urls || []),
       ].filter(Boolean);
 
-      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
-      await Promise.all(evUrls.map((u) => deleteEvidenceByUrl(u)));
-
       const { error: delError } = await supabase
         .from('safety_inspections')
         .delete()
         .eq('id', id);
 
       if (delError) throw delError;
+
+      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
+      await Promise.all(evUrls.map((u) => deleteEvidenceByUrl(u)));
 
       toast.success('Record deleted', 'The inspection, findings, signatures, and evidence were removed.');
       navigate('/safety-inspection/records');
@@ -271,37 +272,22 @@ export default function SafetyInspectionRecordViewPage() {
         updated_at: new Date().toISOString(),
       };
 
-      const { error: upError } = await supabase
-        .from('safety_inspections')
-        .update(payload)
-        .eq('id', id);
-      if (upError) throw upError;
-
-      // replace findings
-      const { error: delFError } = await supabase
-        .from('safety_inspection_findings')
-        .delete()
-        .eq('inspection_id', id);
-      if (delFError) throw delFError;
-
-      const cleanFindings = editFindings
-        .filter(
-          (r) =>
+      const filled = editFindings.filter((r) =>
             r.location_finding ||
             r.priority ||
             r.immediate_action ||
             r.owner_due_date ||
             r.evidence_date_verifier ||
-            (r.evidence_urls && r.evidence_urls.length)
-        )
-        .map((r) => ({ ...r, inspection_id: id }));
+            (r.evidence_urls && r.evidence_urls.length));
 
-      if (cleanFindings.length) {
-        const { error: insFError } = await supabase
-          .from('safety_inspection_findings')
-          .insert(cleanFindings);
-        if (insFError) throw insFError;
-      }
+      // one call: all changes are saved, or none of them
+      const { error: saveError } = await supabase.rpc('save_with_rows', {
+        p_form: 'safety_inspection',
+        p_id: id,
+        p_record: payload,
+        p_rows: filled,
+      });
+      if (saveError) throw saveError;
 
       // reload
       const { data: insData } = await supabase
@@ -626,7 +612,7 @@ export default function SafetyInspectionRecordViewPage() {
                         {row.evidence_urls?.length > 0 && (
                           <div className="f28v-evidence">
                             {row.evidence_urls.map((url) => (
-                              <img key={url} src={url} alt="Evidence" className="f28v-row-evidence-img" />
+                              <StoredImg key={url} src={url} alt="Evidence" className="f28v-row-evidence-img" />
                             ))}
                           </div>
                         )}
@@ -686,7 +672,7 @@ export default function SafetyInspectionRecordViewPage() {
                 {inspection.closed_items_evidence?.length > 0 && (
                   <div className="f28v-evidence">
                     {inspection.closed_items_evidence.map((url) => (
-                      <img key={url} src={url} alt="Evidence" className="f28v-evidence-img" />
+                      <StoredImg key={url} src={url} alt="Evidence" className="f28v-evidence-img" />
                     ))}
                   </div>
                 )}
@@ -712,7 +698,7 @@ export default function SafetyInspectionRecordViewPage() {
                 onApply={(payload) => handleEditSignature('inspected_by', payload)}
               />
             ) : inspection.inspected_by_signature_url ? (
-              <img src={inspection.inspected_by_signature_url} alt="Signature" className="f28v-sig-img" />
+              <StoredImg src={inspection.inspected_by_signature_url} alt="Signature" className="f28v-sig-img" />
             ) : (
               <span className="f28v-sig-typed">{inspection.inspected_by_signature || ''}</span>
             )}
@@ -741,7 +727,7 @@ export default function SafetyInspectionRecordViewPage() {
                 onApply={(payload) => handleEditSignature('supervisor', payload)}
               />
             ) : inspection.supervisor_signature_url ? (
-              <img src={inspection.supervisor_signature_url} alt="Signature" className="f28v-sig-img" />
+              <StoredImg src={inspection.supervisor_signature_url} alt="Signature" className="f28v-sig-img" />
             ) : (
               <span className="f28v-sig-typed">{inspection.supervisor_signature || ''}</span>
             )}
@@ -770,7 +756,7 @@ export default function SafetyInspectionRecordViewPage() {
                 onApply={(payload) => handleEditSignature('closeout', payload)}
               />
             ) : inspection.closeout_signature_url ? (
-              <img src={inspection.closeout_signature_url} alt="Signature" className="f28v-sig-img" />
+              <StoredImg src={inspection.closeout_signature_url} alt="Signature" className="f28v-sig-img" />
             ) : (
               <span className="f28v-sig-typed">{inspection.closeout_signature || ''}</span>
             )}

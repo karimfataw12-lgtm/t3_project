@@ -119,15 +119,15 @@ export default function HazardReportRecordViewPage() {
         ...(report.outstanding_closure_evidence || []),
       ].filter(Boolean);
 
-      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
-      await Promise.all(evUrls.map((u) => deleteEvidenceByUrl(u)));
-
       const { error: delError } = await supabase
         .from('hazard_reports')
         .delete()
         .eq('id', id);
 
       if (delError) throw delError;
+
+      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
+      await Promise.all(evUrls.map((u) => deleteEvidenceByUrl(u)));
 
       toast.success('Record deleted', 'The report, actions, signatures, and evidence were removed.');
       navigate('/hazard-report/records');
@@ -320,6 +320,10 @@ export default function HazardReportRecordViewPage() {
 
       const payload = {
         ...editForm,
+        date: editForm.date || null,
+        reported_by_date: editForm.reported_by_date || null,
+        safety_review_date: editForm.safety_review_date || null,
+        closeout_date: editForm.closeout_date || null,
         reported_by_signature_url: reportedUrl,
         safety_review_signature_url: safetyUrl,
         closeout_signature_url: closeoutUrl,
@@ -328,35 +332,17 @@ export default function HazardReportRecordViewPage() {
         updated_at: new Date().toISOString(),
       };
 
-      const { error: upError } = await supabase
-        .from('hazard_reports')
-        .update(payload)
-        .eq('id', id);
-      if (upError) throw upError;
+      const filled = editActions.filter(
+        (r) => r.action_required || r.responsible_person || r.due_date_time || r.evidence_date_checked
+      );
 
-      // replace actions
-      const { error: delActError } = await supabase
-        .from('hazard_report_actions')
-        .delete()
-        .eq('report_id', id);
-      if (delActError) throw delActError;
-
-      const cleanActions = editActions
-        .filter(
-          (r) =>
-            r.action_required ||
-            r.responsible_person ||
-            r.due_date_time ||
-            r.evidence_date_checked
-        )
-        .map((r) => ({ ...r, report_id: id }));
-
-      if (cleanActions.length) {
-        const { error: insActError } = await supabase
-          .from('hazard_report_actions')
-          .insert(cleanActions);
-        if (insActError) throw insActError;
-      }
+      // one call: all changes are saved, or none of them
+      const { error: saveError } = await supabase.rpc('save_hazard_report', {
+        p_id: id,
+        p_report: payload,
+        p_actions: filled,
+      });
+      if (saveError) throw saveError;
 
       // reload
       const { data: repData } = await supabase

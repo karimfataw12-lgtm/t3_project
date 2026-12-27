@@ -85,14 +85,14 @@ export default function IncidentReportRecordViewPage() {
         report.manager_signature_url,
       ].filter(Boolean);
 
-      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
-
       const { error: delError } = await supabase
         .from('incident_reports')
         .delete()
         .eq('id', id);
 
       if (delError) throw delError;
+
+      await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
 
       toast.success('Record deleted', 'The incident report, notifications, and signatures were removed.');
       navigate('/incident-report/records');
@@ -230,28 +230,11 @@ export default function IncidentReportRecordViewPage() {
         updated_at: new Date().toISOString(),
       };
 
-      const { error: upError } = await supabase
-        .from('incident_reports')
-        .update(payload)
-        .eq('id', id);
-      if (upError) throw upError;
-
-      // replace notifications
-      const { error: delNError } = await supabase
-        .from('incident_notifications')
-        .delete()
-        .eq('report_id', id);
-      if (delNError) throw delNError;
-
-      const cleanNotifs = editNotifications
-        .filter(
-          (n) =>
+      const filled = editNotifications.filter((n) =>
             (n.person_org_notified || '').trim() ||
             (n.notified_by || '').trim() ||
             (n.date_time || '').trim() ||
-            (n.method_reference || '').trim()
-        )
-        .map((n, i) => ({
+            (n.method_reference || '').trim()).map((n, i) => ({
           report_id: id,
           row_no: i + 1,
           person_org_notified: n.person_org_notified || '',
@@ -260,12 +243,14 @@ export default function IncidentReportRecordViewPage() {
           method_reference: n.method_reference || '',
         }));
 
-      if (cleanNotifs.length) {
-        const { error: insNError } = await supabase
-          .from('incident_notifications')
-          .insert(cleanNotifs);
-        if (insNError) throw insNError;
-      }
+      // one call: all changes are saved, or none of them
+      const { error: saveError } = await supabase.rpc('save_with_rows', {
+        p_form: 'incident_report',
+        p_id: id,
+        p_record: payload,
+        p_rows: filled,
+      });
+      if (saveError) throw saveError;
 
       // reload
       const { data: repData } = await supabase

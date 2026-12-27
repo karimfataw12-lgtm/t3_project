@@ -23,17 +23,12 @@ textarea {
   font-family: inherit;
 }
 
-.app-content table {
-  display: block;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  white-space: nowrap;
-}
-
-.app-content table thead,
-.app-content table tbody {
-  display: table;
-  width: 100%;
-  table-layout: fixed;
-}
-
+/* small screens only: let a wide table scroll sideways.
+   thead and tbody stay part of one table, so columns always line up. */
+/* @media screen and (max-width: 800px) {
+  .app-content table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+} */
