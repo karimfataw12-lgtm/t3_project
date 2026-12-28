@@ -78,37 +78,35 @@ export default function ToolboxTalkForm() {
         })
       );
 
-      const { data: talk, error: talkError } = await supabase
-        .from('toolbox_talks')
-        .insert([{
+      const rows = attendanceWithUrls.filter((a) => a.name_id || a.trade_or_company || a.signature_text || a.signature_url);
+
+      // one call: the record and its rows save together or not at all
+      const { error: saveError } = await supabase.rpc('save_with_rows', {
+        p_form: 'toolbox_talk',
+        p_id: null,
+        p_record: {
           ...form,
           led_by_signature_url: ledByUrl,
           supervisor_signature_url: supervisorUrl,
           status: 'submitted',
-        }])
-        .select()
-        .single();
-
-      if (talkError) throw talkError;
-
-      const rows = attendanceWithUrls
-        .filter((a) => a.name_id || a.trade_or_company || a.signature_text || a.signature_url)
-        .map((a) => ({ ...a, talk_id: talk.id }));
-
-      if (rows.length) {
-        const { error: attError } = await supabase
-          .from('toolbox_talk_attendance')
-          .insert(rows);
-        if (attError) throw attError;
-      }
-
+        },
+        p_rows: rows,
+      });
+      if (saveError) throw saveError;
 
       toast.success('Record saved', 'The toolbox talk and attendance have been saved.');
+      // clear the form, so pressing Save again can't create a duplicate
+      setForm(EMPTY);
+      setAttendance(
+        Array.from({ length: 2 }, (_, i) => ({
+          row_no: i + 1,
+          name_id: '',
+          trade_or_company: '',
+          signature_text: '',
+          signature_url: '',
+        }))
+      );
       setSignatureFiles({});
-
-      
-
-
     } catch (err) {
       toast.error('Save failed', err.message || 'Please try again.');
     } finally {

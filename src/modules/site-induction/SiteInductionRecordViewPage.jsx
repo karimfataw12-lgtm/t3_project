@@ -60,14 +60,15 @@ export default function SiteInductionRecordViewPage() {
         ...attendees.map((a) => a.signature_url),
       ].filter(Boolean);
 
-      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
-
       const { error: delError } = await supabase
         .from('site_inductions')
         .delete()
         .eq('id', id);
 
       if (delError) throw delError;
+
+      // signatures are removed only once the record is gone
+      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
 
       toast.success('Record deleted', 'The induction, attendees, and signatures were removed.');
       navigate('/site-induction/records');

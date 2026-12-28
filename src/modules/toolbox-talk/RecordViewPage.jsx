@@ -63,16 +63,16 @@ export default function RecordViewPage() {
         ...attendance.map((a) => a.signature_url),
       ].filter(Boolean);
 
-      // 2. remove signature images from Storage
-      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
-
-      // 3. delete the talk row (attendance cascades)
+      // delete the talk row (attendance cascades)
       const { error: delError } = await supabase
         .from('toolbox_talks')
         .delete()
         .eq('id', id);
 
       if (delError) throw delError;
+
+      // signatures are removed only once the record is gone
+      await Promise.all(urls.map((u) => deleteSignatureByUrl(u)));
 
       // 4. feedback + redirect
       toast.success('Record deleted', 'The record, attendance, and signatures were removed.');

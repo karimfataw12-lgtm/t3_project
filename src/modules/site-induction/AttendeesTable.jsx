@@ -1,5 +1,6 @@
 import SignatureCell from '../../components/ui/SignatureCell';
 import './AttendeesTable.css';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 export default function AttendeesTable({
   rows,
@@ -104,11 +105,9 @@ export default function AttendeesTable({
                 />
               </td>
               <td>
-                <input
-                  className="si-cell-input"
-                  value={row.date_expiry}
-                  onChange={(e) => updateRow(index, 'date_expiry')(e.target.value)}
-                />
+                <DateTimeField kind="date" label="Expiry" className="si-cell-input"
+                value={row.date_expiry}
+                onChange={updateRow(index, 'date_expiry')} />
               </td>
               <td className="si-col-sig">
                 <SignatureCell
