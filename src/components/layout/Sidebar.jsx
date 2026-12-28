@@ -15,6 +15,7 @@ const links = [
   { to: '/manhours', label: 'Man-hours', short: 'MH' },
 
   { to: '/store', label: 'Store', short: 'ST' },
+  { to: '/settings', label: 'Settings', short: 'SE' },
 ];
 
 export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {

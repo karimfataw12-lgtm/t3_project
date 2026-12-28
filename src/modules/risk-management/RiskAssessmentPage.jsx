@@ -43,6 +43,22 @@ const buildRows = (d) => d.rows || ROWS.map((row, i) => (typeof row === 'string'
   ? { id: uid(), group: d.text?.[`grp${i}`] ?? row }
   : { id: uid(), cells: row.map((c, j) => d.values?.[`x${i}_${j}`] ?? c) }));
 
+// names, dates and signature lines never go into a template
+const PERSONAL = /^(review|date|trdate|fdt|fn|a\dn|a\dd|tn\d|tt\d|r\d+_\d)$/;
+const forTemplate = (d) => {
+  const values = Object.fromEntries(Object.entries(d.values).filter(([k]) => !/^x\d+_/.test(k) && !PERSONAL.test(k)));
+  ['date', 'a0n', 'a0d'].forEach((k) => { values[k] = ''; });
+  return { values, text: d.text, logo: d.logo, rows: d.rows };
+};
+
+// every pre-filled box emptied, with one section to start from
+const blankDoc = () => ({
+  ...EMPTY,
+  values: Object.fromEntries([...DATA.cover.rows, ...DATA.hira.rows, ...DATA.training.rows]
+    .flat().filter((c) => c.k && c.d).map((c) => [c.k, ''])),
+  rows: [{ id: uid(), group: 'New section' }, { id: uid(), cells: Array(13).fill('') }],
+});
+
 function Tools({ id, act }) {
   const b = (label, type, title) => <button type="button" className="ra-tool" title={title} onClick={() => act(type, id)}>{label}</button>;
   return (
@@ -123,7 +139,7 @@ function RiskAssessmentForm({ id }) {
   })), []);
 
   const act = useCallback((type, rowId) => {
-    if (type === 'delete') toast.success('Deleted', 'Click Save to keep this change.');
+    if (type === 'delete' && !window.confirm('Delete this from the table?')) return;
     setDoc((d) => {
       const rows = [...d.rows];
       const i = rows.findIndex((r) => r.id === rowId);
@@ -137,6 +153,34 @@ function RiskAssessmentForm({ id }) {
   }, []);
 
   const setGroup = (rowId, v) => setDoc((d) => ({ ...d, rows: d.rows.map((r) => (r.id === rowId ? { ...r, group: v } : r)) }));
+
+  const [templates, setTemplates] = useState([]);
+  const [source, setSource] = useState('dk');
+
+  useEffect(() => {
+    if (id) return;
+    supabase.from('risk_templates').select('id, name, data').order('name').then(({ data, error: e }) => {
+      if (e) toast.error('Templates not loaded', e.message);
+      else setTemplates(data);
+    });
+  }, [id, toast]);
+
+  function startFrom(key) {
+    if (!window.confirm('Start again from this? Anything typed here will be replaced.')) return;
+    const chosen = templates.find((x) => x.id === key);
+    const next = chosen ? { ...EMPTY, ...chosen.data }
+      : key === 'blank' ? blankDoc() : { ...EMPTY, rows: buildRows(EMPTY) };
+    setDoc(next);
+    setSource(key);
+  }
+
+  async function saveTemplate() {
+    const name = window.prompt('Name for this template')?.trim();
+    if (!name) return;
+    const { error: e } = await supabase.from('risk_templates').insert([{ name, data: forTemplate(doc) }]);
+    if (e) toast.error('Template not saved', e.message);
+    else toast.success('Template saved', 'Find it under Settings.');
+  }
 
   // a heading or label: an input while editing, plain text otherwise
   const t = (k, fallback) => {
@@ -209,7 +253,17 @@ function RiskAssessmentForm({ id }) {
       <div className={editing ? 'ra001 editing' : 'ra001'}>
         <div className="ra-bar no">
           {[['cover', 'Cover page'], ['hira', 'HIRA'], ['training', 'Training']].map(([k, label]) => <span key={k}>{btn(label, () => setTab(k), tab === k)}</span>)}
+          {!id && (
+            <label className="ra-start">Start from{' '}
+              <select value={source} onChange={(e) => startFrom(e.target.value)}>
+                <option value="dk">DK demolition (original)</option>
+                <option value="blank">Blank form</option>
+                {templates.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+              </select>
+            </label>
+          )}
           <span className="sp" />
+          {btn('Save as template', saveTemplate)}
           {btn(editing ? 'Done editing' : 'Edit layout', () => setEditing((v) => !v), editing)}
           {editing && <label className="ra-btn">Change logo<input type="file" accept="image/*" hidden onChange={changeLogo} /></label>}
           {btn(saving ? 'Saving…' : 'Save', saving ? undefined : save)}

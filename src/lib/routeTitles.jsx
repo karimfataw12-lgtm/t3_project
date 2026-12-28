@@ -1,5 +1,6 @@
 const TITLES = [
   { prefix: '/dashboard', title: 'Dashboard' },
+  { prefix: '/settings', title: 'Settings' },
   { prefix: '/risk-management', title: 'Risk management' },
   { prefix: '/toolbox-talk', title: 'Toolbox Talk and Attendance' },
   { prefix: '/site-induction', title: 'Site induction' },

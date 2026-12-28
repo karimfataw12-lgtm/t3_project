@@ -64,10 +64,9 @@
   .ra001 tr { break-inside: avoid; }
 }
 
-/* keep HIRA text inside its own column */
-.app-content .ra001 #risk th,
-.app-content .ra001 #risk td,
-.app-content .ra001 #risk textarea {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
+/* row controls, shown in Edit layout */
+.ra001 .ra-tools { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.ra001 .ra-tool { font: 11px Arial, sans-serif; padding: 3px 6px; min-height: 26px; border: 1px solid #1463c4; border-radius: 3px; background: #fff; color: #1463c4; cursor: pointer; }
+
+.ra001 .ra-start { color: #fff; align-self: center; }
+.ra001 .ra-start select { font: inherit; padding: 6px; max-width: 220px; }
