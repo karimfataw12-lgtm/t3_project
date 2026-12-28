@@ -1,6 +1,7 @@
 import RowPhotoButton from '../../components/ui/RowPhotoButton';
 import { uploadEvidence } from '../../lib/storage';
 import './FindingsTable.css';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 export default function FindingsTable({ rows, onChange }) {
   function updateRow(index, field) {
@@ -85,20 +86,14 @@ export default function FindingsTable({ rows, onChange }) {
                 />
               </td>
               <td>
-                <textarea
-                  className="f28-cell-area"
-                  rows={2}
-                  value={row.owner_due_date}
-                  onChange={(e) => updateRow(index, 'owner_due_date')(e.target.value)}
-                />
+                <DateTimeField kind="date" label="Owner and due date" withText multiline placeholder="Owner" className="f28-cell-area"
+                value={row.owner_due_date}
+                onChange={updateRow(index, 'owner_due_date')} />
               </td>
               <td>
-                <textarea
-                  className="f28-cell-area"
-                  rows={2}
-                  value={row.evidence_date_verifier}
-                  onChange={(e) => updateRow(index, 'evidence_date_verifier')(e.target.value)}
-                />
+                <DateTimeField kind="date" label="Evidence and verifier" withText multiline placeholder="Evidence, verifier" className="f28-cell-area"
+                value={row.evidence_date_verifier}
+                onChange={updateRow(index, 'evidence_date_verifier')} />
                 <RowPhotoButton count={row.evidence_urls?.length} onAddFiles={(files) => addEvidence(index, files)} />
               </td>
               <td className="f28-col-tableaction no-print">

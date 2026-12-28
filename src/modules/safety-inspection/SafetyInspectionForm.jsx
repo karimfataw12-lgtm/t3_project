@@ -7,6 +7,7 @@ import SignOffSection from './SignOffSection';
 import './SafetyInspectionForm.css';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import InspectionTypeTime, { timeNow } from './InspectionTypeTime';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -248,7 +249,9 @@ export default function SafetyInspectionForm() {
       <div className="f28-grid f28-grid-2">
         <div className="f28-box f28-box-tall">
           <span className="f28-label">Outstanding items and next review date</span>
-          <textarea className="f28-textarea" rows={3} value={form.outstanding_items} onChange={update('outstanding_items')} />
+          <DateTimeField kind="date" label="Outstanding items" withText multiline placeholder="Outstanding items" className="f28-textarea"
+                value={form.outstanding_items}
+                onChange={(v) => setForm((f) => ({ ...f, outstanding_items: v }))} />
         </div>
         <div className="f28-box f28-box-tall">
           <span className="f28-label">Closed items / evidence ref.</span>

@@ -5,6 +5,7 @@ import useToast from '../../components/ui/useToast';
 import NotificationsTable from './NotificationsTable';
 import SignOffSection from './SignOffSection';
 import './IncidentReportForm.css';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -170,7 +171,9 @@ export default function IncidentReportForm() {
       <div className="f26-grid f26-grid-3">
         <div className="f26-box">
           <span className="f26-label">Incident date and time</span>
-          <input className="f26-input" value={form.incident_datetime} onChange={update('incident_datetime')} />
+          <DateTimeField kind="datetime" label="Incident" className="f26-input"
+                value={form.incident_datetime}
+                onChange={(v) => setForm((f) => ({ ...f, incident_datetime: v }))} />
         </div>
         <div className="f26-box">
           <span className="f26-label">Exact location / activity</span>

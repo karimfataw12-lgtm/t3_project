@@ -22,3 +22,49 @@
   .pa-caption { border: 0; padding: 0; }
   .pa-caption::placeholder { color: transparent; }
 }
+
+/* photo buttons, all modules */
+.pa-buttons .pa-btn,
+label.pa-btn {
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #0f2a3d;
+  border-radius: 8px;
+  background: #0f2a3d;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* gallery button: outlined, so Take photo stands out */
+.pa-buttons .pa-btn + .pa-btn {
+  background: #fff;
+  color: #0f2a3d;
+  border-color: #d4a017;
+}
+
+.pa-buttons .pa-btn:hover,
+label.pa-btn:hover {
+  box-shadow: 0 6px 16px rgba(15, 42, 61, 0.22);
+  transform: translateY(-1px);
+}
+
+/* small version inside finding rows */
+td label.pa-btn {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+@media print {
+  label.pa-btn { display: none !important; }
+}
+
+@media (max-width: 600px) {
+  .pa-buttons .pa-btn { flex: 1 1 100%; }
+}

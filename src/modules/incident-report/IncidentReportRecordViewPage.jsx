@@ -11,6 +11,7 @@ import useToast from '../../components/ui/useToast';
 import './IncidentReportRecordViewPage.css';
 import './IncidentReportPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -374,7 +375,9 @@ export default function IncidentReportRecordViewPage() {
           <div className="f26-box">
             <span className="f26-label">Incident date and time</span>
             {editing ? (
-              <input className="f26-input" value={form.incident_datetime} onChange={editUpdate('incident_datetime')} />
+              <DateTimeField kind="datetime" label="Incident" className="f26-input"
+                value={editForm.incident_datetime || ''}
+                onChange={(v) => setEditForm((f) => ({ ...f, incident_datetime: v }))} />
             ) : (
               <div className="f26v-value">{report.incident_datetime || ''}</div>
             )}
@@ -527,7 +530,9 @@ export default function IncidentReportRecordViewPage() {
                         <input className="f26-cell-input" value={row.notified_by} onChange={(e) => editNotifChange(index, 'notified_by', e.target.value)} />
                       </td>
                       <td>
-                        <input className="f26-cell-input" value={row.date_time} onChange={(e) => editNotifChange(index, 'date_time', e.target.value)} />
+                        <DateTimeField kind="datetime" label="Notified" className="f26-cell-input"
+                value={row.date_time}
+                onChange={(v) => editNotifChange(index, 'date_time', v)} />
                       </td>
                       <td>
                         <input className="f26-cell-input" value={row.method_reference} onChange={(e) => editNotifChange(index, 'method_reference', e.target.value)} />

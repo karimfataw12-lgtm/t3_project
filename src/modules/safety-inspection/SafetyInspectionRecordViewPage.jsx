@@ -16,6 +16,7 @@ import StoredImg from '../../components/ui/StoredImg';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import RowPhotoButton from '../../components/ui/RowPhotoButton';
 import InspectionTypeTime from './InspectionTypeTime';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 const EMPTY_FINDING = (row_no) => ({
   row_no,
@@ -549,20 +550,14 @@ export default function SafetyInspectionRecordViewPage() {
                         />
                       </td>
                       <td>
-                        <textarea
-                          className="f28-cell-area"
-                          rows={2}
-                          value={row.owner_due_date}
-                          onChange={(e) => editFindingChange(index, 'owner_due_date', e.target.value)}
-                        />
+                        <DateTimeField kind="date" label="Owner and due date" withText multiline placeholder="Owner" className="f28-cell-area"
+                value={row.owner_due_date}
+                onChange={(v) => editFindingChange(index, 'owner_due_date', v)} />
                       </td>
                       <td>
-                        <textarea
-                          className="f28-cell-area"
-                          rows={2}
-                          value={row.evidence_date_verifier}
-                          onChange={(e) => editFindingChange(index, 'evidence_date_verifier', e.target.value)}
-                        />
+                        <DateTimeField kind="date" label="Evidence and verifier" withText multiline placeholder="Evidence, verifier" className="f28-cell-area"
+                value={row.evidence_date_verifier}
+                onChange={(v) => editFindingChange(index, 'evidence_date_verifier', v)} />
                         <RowPhotoButton count={row.evidence_urls?.length} onAddFiles={(files) => addEditFindingEvidence(index, files)} />
                       </td>
                       <td className="f28-col-tableaction no-print">
@@ -645,7 +640,9 @@ export default function SafetyInspectionRecordViewPage() {
           <div className="f28-box f28-box-tall">
             <span className="f28-label">Outstanding items and next review date</span>
             {editing ? (
-              <textarea className="f28-textarea" rows={3} value={form.outstanding_items} onChange={editUpdate('outstanding_items')} />
+              <DateTimeField kind="date" label="Outstanding items" withText multiline placeholder="Outstanding items" className="f28-textarea"
+                value={editForm.outstanding_items || ''}
+                onChange={(v) => setEditForm((f) => ({ ...f, outstanding_items: v }))} />
             ) : (
               <div className="f28v-value f28v-multiline">{inspection.outstanding_items || ''}</div>
             )}

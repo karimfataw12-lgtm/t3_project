@@ -15,6 +15,7 @@ import './HazardReportRecordViewPage.css';
 import './HazardReportPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -619,7 +620,9 @@ export default function HazardReportRecordViewPage() {
           <div className="f25-box">
             <span className="f25-label">Time seen</span>
             {editing ? (
-              <input className="f25-input" value={form.time_seen} onChange={editUpdate('time_seen')} />
+              <DateTimeField kind="time" label="Time seen" className="f25-input"
+                value={editForm.time_seen || ''}
+                onChange={(v) => setEditForm((f) => ({ ...f, time_seen: v }))} />
             ) : (
               <div className="f25v-value">{report.time_seen || ''}</div>
             )}
@@ -627,7 +630,9 @@ export default function HazardReportRecordViewPage() {
           <div className="f25-box">
             <span className="f25-label">Person notified and time</span>
             {editing ? (
-              <input className="f25-input" value={form.person_notified_time} onChange={editUpdate('person_notified_time')} />
+              <DateTimeField kind="time" label="Person notified" withText placeholder="Name" className="f25-input"
+                value={editForm.person_notified_time || ''}
+                onChange={(v) => setEditForm((f) => ({ ...f, person_notified_time: v }))} />
             ) : (
               <div className="f25v-value">{report.person_notified_time || ''}</div>
             )}
@@ -690,19 +695,14 @@ export default function HazardReportRecordViewPage() {
                         />
                       </td>
                       <td>
-                        <input
-                          className="f25-cell-input"
-                          value={row.due_date_time}
-                          onChange={(e) => editActionChange(index, 'due_date_time', e.target.value)}
-                        />
+                        <DateTimeField kind="datetime" label="Due" className="f25-cell-input"
+                value={row.due_date_time}
+                onChange={(v) => editActionChange(index, 'due_date_time', v)} />
                       </td>
                       <td>
-                        <textarea
-                          className="f25-cell-area"
-                          rows={2}
-                          value={row.evidence_date_checked}
-                          onChange={(e) => editActionChange(index, 'evidence_date_checked', e.target.value)}
-                        />
+                        <DateTimeField kind="date" label="Evidence checked" withText multiline placeholder="Evidence" className="f25-cell-input"
+                value={row.evidence_date_checked}
+                onChange={(v) => editActionChange(index, 'evidence_date_checked', v)} />
                       </td>
                       <td className="f25-col-tableaction no-print">
                         <button

@@ -6,6 +6,7 @@ import ActionsTable from './ActionsTable';
 import SignOffSection from './SignOffSection';
 import './HazardReportForm.css';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -223,11 +224,15 @@ export default function HazardReportForm() {
         </div>
         <div className="f25-box">
           <span className="f25-label">Time seen</span>
-          <input className="f25-input" value={form.time_seen} onChange={update('time_seen')} />
+          <DateTimeField kind="time" label="Time seen" className="f25-input"
+                value={form.time_seen}
+                onChange={(v) => setForm((f) => ({ ...f, time_seen: v }))} />
         </div>
         <div className="f25-box">
           <span className="f25-label">Person notified and time</span>
-          <input className="f25-input" value={form.person_notified_time} onChange={update('person_notified_time')} />
+          <DateTimeField kind="time" label="Person notified" withText placeholder="Name" className="f25-input"
+                value={form.person_notified_time}
+                onChange={(v) => setForm((f) => ({ ...f, person_notified_time: v }))} />
         </div>
       </div>
 

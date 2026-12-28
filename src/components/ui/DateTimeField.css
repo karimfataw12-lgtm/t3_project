@@ -1,0 +1,7 @@
+.dt-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dt-field input { width: 100%; min-width: 0; box-sizing: border-box; }
+
+@media print {
+  .dt-field .dt-empty { display: none; }
+}
+.dt-field textarea { width: 100%; min-width: 0; box-sizing: border-box; }

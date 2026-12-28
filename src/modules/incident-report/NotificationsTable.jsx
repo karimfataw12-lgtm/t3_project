@@ -1,4 +1,5 @@
 import './NotificationsTable.css';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 export default function NotificationsTable({ rows, onChange }) {
   function updateRow(index, field) {
@@ -63,11 +64,9 @@ export default function NotificationsTable({ rows, onChange }) {
                 />
               </td>
               <td>
-                <input
-                  className="f26-cell-input"
-                  value={row.date_time}
-                  onChange={(e) => updateRow(index, 'date_time')(e.target.value)}
-                />
+                <DateTimeField kind="datetime" label="Notified" className="f26-cell-input"
+                value={row.date_time}
+                onChange={updateRow(index, 'date_time')} />
               </td>
               <td>
                 <input

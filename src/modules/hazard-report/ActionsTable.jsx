@@ -1,4 +1,5 @@
 import './ActionsTable.css';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 export default function ActionsTable({ rows, onChange }) {
   function updateRow(index, field) {
@@ -64,19 +65,14 @@ export default function ActionsTable({ rows, onChange }) {
                 />
               </td>
               <td>
-                <input
-                  className="f25-cell-input"
-                  value={row.due_date_time}
-                  onChange={(e) => updateRow(index, 'due_date_time')(e.target.value)}
-                />
+                <DateTimeField kind="datetime" label="Due" className="f25-cell-input"
+                value={row.due_date_time}
+                onChange={updateRow(index, 'due_date_time')} />
               </td>
               <td>
-                <textarea
-                  className="f25-cell-area"
-                  rows={2}
-                  value={row.evidence_date_checked}
-                  onChange={(e) => updateRow(index, 'evidence_date_checked')(e.target.value)}
-                />
+                <DateTimeField kind="date" label="Evidence checked" withText multiline placeholder="Evidence" className="f25-cell-input"
+                value={row.evidence_date_checked}
+                onChange={updateRow(index, 'evidence_date_checked')} />
               </td>
               <td className="f25-col-tableaction no-print">
                 <button
