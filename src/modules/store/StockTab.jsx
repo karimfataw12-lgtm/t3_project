@@ -48,6 +48,11 @@ export default function StockTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // switching "has sizes" on an item that holds stock would lose it
+  const hasStock = !!editingItem && (editingItem.has_sizes
+    ? (editingItem.store_item_variants || []).some((v) => Number(v.quantity) !== 0)
+    : Number(editingItem.quantity) !== 0);
+
   function openAdd() {
     setEditingItem(null);
     setItemForm(EMPTY_ITEM);
@@ -138,9 +143,9 @@ export default function StockTab() {
           min_level: Number(itemForm.min_level) || 0,
           location: itemForm.location.trim(),
           has_sizes: true,
-          quantity: 0,
           updated_at: new Date().toISOString(),
         };
+        if (!editingItem) itemPayload.quantity = 0;
 
         let itemId = editingItem?.id;
 
@@ -179,7 +184,6 @@ export default function StockTab() {
               .from('store_item_variants')
               .update({
                 size: v.size,
-                quantity: v.quantity,
                 updated_at: new Date().toISOString(),
               })
               .eq('id', v.id);
@@ -219,6 +223,8 @@ export default function StockTab() {
       };
 
       if (editingItem) {
+        // stock only changes through movements
+        delete payload.quantity;
         const { error } = await supabase
           .from('store_items')
           .update(payload)
@@ -412,6 +418,13 @@ export default function StockTab() {
                 </label>
               </div>
 
+              {editingItem && (
+                <p style={{ fontSize: 12, margin: '8px 0' }}>
+                  To change stock, record a movement (Received, or Adjusted with a minus to reduce).
+                  A size with stock can’t be removed.
+                </p>
+              )}
+
               {!itemForm.has_sizes && (
                 <label className="st-field st-qty-field">
                   <span>Qty</span>
@@ -420,6 +433,8 @@ export default function StockTab() {
                     step="any"
                     value={itemForm.quantity}
                     onChange={formUpdate('quantity')}
+                    readOnly={!!editingItem}
+                    title={editingItem ? 'Change stock with a movement' : undefined}
                   />
                 </label>
               )}
@@ -429,6 +444,7 @@ export default function StockTab() {
                   type="checkbox"
                   checked={itemForm.has_sizes}
                   onChange={formUpdate('has_sizes')}
+                  disabled={hasStock}
                 />
                 <span>This item has sizes or variants</span>
               </label>
@@ -456,12 +472,14 @@ export default function StockTab() {
                         placeholder="Qty"
                         value={v.quantity}
                         onChange={(e) => variantChange(idx, 'quantity', e.target.value)}
+                        readOnly={!!v.id}
+                        title={v.id ? 'Change stock with a movement' : undefined}
                       />
                       <button
                         type="button"
                         className="st-link st-link-danger"
                         onClick={() => removeVariantRow(idx)}
-                        disabled={itemForm.variants.length === 1}
+                        disabled={itemForm.variants.length === 1 || (!!v.id && Number(v.quantity) !== 0)}
                       >
                         ✕
                       </button>
