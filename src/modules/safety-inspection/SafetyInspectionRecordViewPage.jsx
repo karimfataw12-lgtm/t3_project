@@ -15,6 +15,7 @@ import './SafetyInspectionPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import RowPhotoButton from '../../components/ui/RowPhotoButton';
+import InspectionTypeTime from './InspectionTypeTime';
 
 const EMPTY_FINDING = (row_no) => ({
   row_no,
@@ -415,7 +416,8 @@ export default function SafetyInspectionRecordViewPage() {
           <div className="f28-box">
             <span className="f28-label">Inspection type / time</span>
             {editing ? (
-              <input className="f28-input" value={form.inspection_type_time} onChange={editUpdate('inspection_type_time')} />
+              <InspectionTypeTime value={editForm.inspection_type_time || ''}
+                onChange={(v) => setEditForm((f) => ({ ...f, inspection_type_time: v }))} />
             ) : (
               <div className="f28v-value">{inspection.inspection_type_time || ''}</div>
             )}
@@ -771,7 +773,7 @@ export default function SafetyInspectionRecordViewPage() {
         captions={editing ? editCaptions : inspection.photo_captions || {}}
         onCaption={editing ? (url, text) => setEditCaptions((c) => ({ ...c, [url]: text })) : undefined}
         groups={[
-          { title: 'Closed items evidence', urls: editing ? editClosedEvidence : inspection.closed_items_evidence || [], onAddFiles: editing ? handleAddEditClosedEvidence : undefined, onRemove: editing ? (url) => setEditClosedEvidence((u) => u.filter((x) => x !== url)) : undefined },
+          { title: 'General photos', urls: editing ? editClosedEvidence : inspection.closed_items_evidence || [], onAddFiles: editing ? handleAddEditClosedEvidence : undefined, onRemove: editing ? (url) => setEditClosedEvidence((u) => u.filter((x) => x !== url)) : undefined },
           ...(editing ? editFindings : findings)
             .filter((f) => f.evidence_urls?.length)
             .map((f) => ({ title: `Finding ${f.row_no}`, urls: f.evidence_urls, onRemove: editing ? (url) => setEditFindings((rows) => rows.map((r) => ({ ...r, evidence_urls: (r.evidence_urls || []).filter((x) => x !== url) }))) : undefined })),

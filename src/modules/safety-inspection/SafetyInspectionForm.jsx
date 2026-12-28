@@ -6,6 +6,7 @@ import FindingsTable from './FindingsTable';
 import SignOffSection from './SignOffSection';
 import './SafetyInspectionForm.css';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
+import InspectionTypeTime, { timeNow } from './InspectionTypeTime';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -51,7 +52,7 @@ const EMPTY = {
 
 export default function SafetyInspectionForm() {
   const toast = useToast();
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(() => ({ ...EMPTY, inspection_type_time: timeNow() }));
   const [findings, setFindings] = useState([EMPTY_ROW(1), EMPTY_ROW(2)]);
   const [signatureFiles, setSignatureFiles] = useState({});
   const [closedEvidence, setClosedEvidence] = useState([]);
@@ -112,7 +113,7 @@ export default function SafetyInspectionForm() {
       if (saveError) throw saveError;
 
       toast.success('Inspection saved', 'The safety inspection and actions have been saved.');
-      setForm(EMPTY);
+      setForm({ ...EMPTY, inspection_type_time: timeNow() });
       setFindings([EMPTY_ROW(1), EMPTY_ROW(2)]);
       setSignatureFiles({});
       setClosedEvidence([]);
@@ -179,7 +180,8 @@ export default function SafetyInspectionForm() {
       <div className="f28-grid f28-grid-3">
         <div className="f28-box">
           <span className="f28-label">Inspection type / time</span>
-          <input className="f28-input" value={form.inspection_type_time} onChange={update('inspection_type_time')} />
+          <InspectionTypeTime value={form.inspection_type_time}
+            onChange={(v) => setForm((f) => ({ ...f, inspection_type_time: v }))} />
         </div>
         <div className="f28-box">
           <span className="f28-label">Team or subcontractor</span>
@@ -282,7 +284,7 @@ export default function SafetyInspectionForm() {
         captions={captions}
         onCaption={(url, text) => setCaptions((c) => ({ ...c, [url]: text }))}
         groups={[
-          { title: 'Closed items evidence', urls: closedEvidence, onAddFiles: handleAddClosedEvidence, onRemove: (url) => setClosedEvidence((u) => u.filter((x) => x !== url)) },
+          { title: 'General photos', urls: closedEvidence, onAddFiles: handleAddClosedEvidence, onRemove: (url) => setClosedEvidence((u) => u.filter((x) => x !== url)) },
           ...findings
             .filter((f) => f.evidence_urls?.length)
             .map((f) => ({ title: `Finding ${f.row_no}`, urls: f.evidence_urls, onRemove: (url) => setFindings((rows) => rows.map((r) => ({ ...r, evidence_urls: (r.evidence_urls || []).filter((x) => x !== url) }))) })),

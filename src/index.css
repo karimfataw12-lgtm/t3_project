@@ -32,3 +32,22 @@ textarea {
     -webkit-overflow-scrolling: touch;
   }
 } */
+
+/* print the inspection type and time as plain text */
+/* printing: no dropdown arrows, calendar or clock icons on any form */
+@media print {
+  select,
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"],
+  input[type="month"] {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+
+  input::-webkit-calendar-picker-indicator {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+}
