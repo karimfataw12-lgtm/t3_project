@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadSignature, uploadEvidence } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
-import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import ActionsTable from './ActionsTable';
 import SignOffSection from './SignOffSection';
 import './HazardReportForm.css';
+import PhotoAttachments from '../../components/ui/PhotoAttachments';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -74,6 +74,8 @@ export default function HazardReportForm() {
     setForm((f) => ({ ...f, status: value }));
   }
 
+  const [captions, setCaptions] = useState({});
+
   async function handleSave() {
     setSaving(true);
     try {
@@ -109,6 +111,7 @@ export default function HazardReportForm() {
           closeout_signature_url: closeoutUrl,
           related_report_evidence: relatedEvidence,
           outstanding_closure_evidence: closureEvidence,
+          photo_captions: captions,
         },
         p_actions: filled,
       });
@@ -262,20 +265,10 @@ export default function HazardReportForm() {
         <div className="f25-box f25-box-tall">
           <span className="f25-label">Related report / photo ref.</span>
           <textarea className="f25-textarea" rows={3} value={form.related_report_ref} onChange={update('related_report_ref')} />
-          <EvidenceUpload
-            urls={relatedEvidence}
-            onAddFiles={handleAddRelated}
-            onRemoveUrl={(url) => setRelatedEvidence((u) => u.filter((x) => x !== url))}
-          />
         </div>
         <div className="f25-box f25-box-tall">
           <span className="f25-label">Outstanding action or closure evidence</span>
           <textarea className="f25-textarea" rows={3} value={form.outstanding_closure} onChange={update('outstanding_closure')} />
-          <EvidenceUpload
-            urls={closureEvidence}
-            onAddFiles={handleAddClosure}
-            onRemoveUrl={(url) => setClosureEvidence((u) => u.filter((x) => x !== url))}
-          />
         </div>
       </div>
 
@@ -296,6 +289,17 @@ export default function HazardReportForm() {
           of
         </div>
       </footer>
+
+      <PhotoAttachments
+        captions={captions}
+        onCaption={(url, text) => setCaptions((c) => ({ ...c, [url]: text }))}
+        groups={[
+          { title: 'Report photos', urls: relatedEvidence, onAddFiles: handleAddRelated,
+            onRemove: (url) => setRelatedEvidence((u) => u.filter((x) => x !== url)) },
+          { title: 'Closure photos', urls: closureEvidence, onAddFiles: handleAddClosure,
+            onRemove: (url) => setClosureEvidence((u) => u.filter((x) => x !== url)) },
+        ]}
+      />
 
       <div className="f25-form-actions no-print">
         <button className="f25-btn f25-btn-primary" onClick={handleSave} disabled={saving}>

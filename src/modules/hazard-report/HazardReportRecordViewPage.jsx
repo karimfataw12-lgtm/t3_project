@@ -14,6 +14,7 @@ import useToast from '../../components/ui/useToast';
 import './HazardReportRecordViewPage.css';
 import './HazardReportPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
+import PhotoAttachments from '../../components/ui/PhotoAttachments';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -61,6 +62,7 @@ export default function HazardReportRecordViewPage() {
 
   // edit mode
   const [editing, setEditing] = useState(false);
+  const [editCaptions, setEditCaptions] = useState({});
   const [editForm, setEditForm] = useState(null);
   const [editActions, setEditActions] = useState([]);
   const [editSignatureFiles, setEditSignatureFiles] = useState({});
@@ -235,6 +237,7 @@ export default function HazardReportRecordViewPage() {
     setEditSignatureFiles({});
     setEditRelatedEvidence(report.related_report_evidence || []);
     setEditClosureEvidence(report.outstanding_closure_evidence || []);
+    setEditCaptions(report.photo_captions || {});
     setEditing(true);
   }
 
@@ -328,6 +331,7 @@ export default function HazardReportRecordViewPage() {
         safety_review_signature_url: safetyUrl,
         closeout_signature_url: closeoutUrl,
         related_report_evidence: editRelatedEvidence,
+        photo_captions: editCaptions,
         outstanding_closure_evidence: editClosureEvidence,
         updated_at: new Date().toISOString(),
       };
@@ -768,22 +772,10 @@ export default function HazardReportRecordViewPage() {
             {editing ? (
               <>
                 <textarea className="f25-textarea" rows={3} value={form.related_report_ref} onChange={editUpdate('related_report_ref')} />
-                <EvidenceUpload
-                  urls={editRelatedEvidence}
-                  onAddFiles={handleAddEditRelated}
-                  onRemoveUrl={(url) => setEditRelatedEvidence((u) => u.filter((x) => x !== url))}
-                />
               </>
             ) : (
               <>
                 <div className="f25v-value f25v-multiline">{report.related_report_ref || ''}</div>
-                {report.related_report_evidence?.length > 0 && (
-                  <div className="f25v-evidence">
-                    {report.related_report_evidence.map((url) => (
-                      <StoredImg key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
-                    ))}
-                  </div>
-                )}
               </>
             )}
           </div>
@@ -792,22 +784,10 @@ export default function HazardReportRecordViewPage() {
             {editing ? (
               <>
                 <textarea className="f25-textarea" rows={3} value={form.outstanding_closure} onChange={editUpdate('outstanding_closure')} />
-                <EvidenceUpload
-                  urls={editClosureEvidence}
-                  onAddFiles={handleAddEditClosure}
-                  onRemoveUrl={(url) => setEditClosureEvidence((u) => u.filter((x) => x !== url))}
-                />
               </>
             ) : (
               <>
                 <div className="f25v-value f25v-multiline">{report.outstanding_closure || ''}</div>
-                {report.outstanding_closure_evidence?.length > 0 && (
-                  <div className="f25v-evidence">
-                    {report.outstanding_closure_evidence.map((url) => (
-                      <StoredImg key={url} src={url} alt="Evidence" className="f25v-evidence-img" />
-                    ))}
-                  </div>
-                )}
               </>
             )}
           </div>
@@ -913,6 +893,26 @@ export default function HazardReportRecordViewPage() {
           </div>
         </footer>
       </div>
+
+      <PhotoAttachments
+        captions={editing ? editCaptions : report.photo_captions || {}}
+        onCaption={editing ? (url, text) => setEditCaptions((c) => ({ ...c, [url]: text })) : undefined}
+        groups={[
+          {
+            title: 'Report photos',
+            urls: editing ? editRelatedEvidence : report.related_report_evidence || [],
+            onAddFiles: editing ? handleAddEditRelated : undefined,
+            onRemove: editing ? (url) => setEditRelatedEvidence((u) => u.filter((x) => x !== url)) : undefined,
+          },
+          {
+            title: 'Closure photos',
+            urls: editing ? editClosureEvidence : report.outstanding_closure_evidence || [],
+            onAddFiles: editing ? handleAddEditClosure : undefined,
+            onRemove: editing ? (url) => setEditClosureEvidence((u) => u.filter((x) => x !== url)) : undefined,
+          },
+        ]}
+      />
+
 
       <ConfirmModal
         open={confirmOpen}
