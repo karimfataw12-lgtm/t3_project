@@ -13,3 +13,47 @@
   .app-content .rm-records table { min-width: 560px; }
   .rm-records { overflow-x: auto; }
 }
+
+
+/* Settings > Lists: list picker and new entry box */
+.rm-records > p > select,
+.rm-records form input {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #cbd5dd;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f2a3d;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.rm-records > p > select {
+  min-width: 240px;
+}
+
+.rm-records form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.rm-records form input {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.rm-records form .rm-btn {
+  height: 40px;
+  padding: 0 22px;
+  margin: 0;
+}
+
+.rm-records > p > select:focus,
+.rm-records form input:focus {
+  outline: none;
+  border-color: #0f2a3d;
+  box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.35);
+}

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-
-const TYPES = ['Daily', 'Weekly', 'Monthly', 'Planned', 'Unplanned', 'Follow-up'];
+import useOptions from '../../lib/useOptions';
 
 export const timeNow = () => new Date().toTimeString().slice(0, 5);
 
@@ -14,8 +13,11 @@ const join = (type, time) => [type, time].filter(Boolean).join(' / ');
 export default function InspectionTypeTime({ value, onChange }) {
   const [type, time] = split(value || '');
   const [other, setOther] = useState(false);
+  const list = useOptions('inspection_type');
+  // until the list arrives, offer just the current value
+  const types = list ?? (type && !other ? [type] : []);
   // text that isn't in the list (including older records) shows as "Other"
-  const isOther = other || (type !== '' && !TYPES.includes(type));
+  const isOther = other || (type !== '' && !types.includes(type));
 
   function choose(e) {
     const next = e.target.value;
@@ -28,7 +30,7 @@ export default function InspectionTypeTime({ value, onChange }) {
       <select className="f28-input" style={{ flex: '2 1 120px', width: 'auto' }} aria-label="Inspection type"
         value={isOther ? 'Other' : type} onChange={choose}>
         <option value="">Choose type…</option>
-        {TYPES.map((t) => <option key={t}>{t}</option>)}
+        {types.map((t) => <option key={t}>{t}</option>)}
         <option>Other</option>
       </select>
       <input type="time" className="f28-input" style={{ flex: '1 1 90px', width: 'auto' }} aria-label="Inspection time"

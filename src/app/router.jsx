@@ -28,6 +28,7 @@ import ManhoursPage from '../modules/manhours/ManhoursPage';
 import RiskAssessmentPage from '../modules/risk-management/RiskAssessmentPage';
 import RiskRecordsPage from '../modules/risk-management/RiskRecordsPage';
 import TemplatesPage from '../modules/settings/TemplatesPage';
+import ListsPage from '../modules/settings/ListsPage';
 import ProtectedRoute from '../modules/auth/ProtectedRoute';
 
 export const router = createBrowserRouter([
@@ -83,6 +84,7 @@ export const router = createBrowserRouter([
       { path: 'risk-management/records/:id', element: <RiskAssessmentPage /> },
 
       { path: 'settings', element: <TemplatesPage /> },
+      { path: 'settings/lists', element: <ListsPage /> },
 
       { path: 'worker-register', element: <WorkerRegisterPage /> },
       { path: 'manhours', element: <ManhoursPage /> },

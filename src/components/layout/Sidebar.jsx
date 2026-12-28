@@ -40,7 +40,7 @@ export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
           <NavLink
             key={link.to}
             to={link.to}
-            end={!['/store', '/toolbox-talk', '/risk-management'].includes(link.to)}
+            end={!['/store', '/toolbox-talk', '/risk-management', '/settings'].includes(link.to)}
             className={({ isActive }) =>
               `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
             }

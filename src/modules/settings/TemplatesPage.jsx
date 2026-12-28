@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import useToast from '../../components/ui/useToast';
 import ModuleTabs from '../../components/ui/ModuleTabs';
+import { TABS } from './tabs';
 import '../toolbox-talk/RecordsPage.css';
 import '../risk-management/RiskRecordsPage.css';
 
-const TABS = [{ label: 'Templates', to: '/settings', end: true }];
 
 export default function TemplatesPage() {
   const toast = useToast();
