@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { uploadSignature, uploadEvidence } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
-import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import FindingsTable from './FindingsTable';
 import SignOffSection from './SignOffSection';
 import './SafetyInspectionForm.css';
+import PhotoAttachments from '../../components/ui/PhotoAttachments';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -64,6 +64,8 @@ export default function SafetyInspectionForm() {
     };
   }
 
+  const [captions, setCaptions] = useState({});
+
   async function handleSave() {
     setSaving(true);
     try {
@@ -102,6 +104,7 @@ export default function SafetyInspectionForm() {
         supervisor_signature_url: supervisorUrl,
         closeout_signature_url: closeoutUrl,
         closed_items_evidence: closedEvidence,
+          photo_captions: captions,
         status: 'submitted',
       },
         p_rows: filled,
@@ -113,6 +116,7 @@ export default function SafetyInspectionForm() {
       setFindings([EMPTY_ROW(1), EMPTY_ROW(2)]);
       setSignatureFiles({});
       setClosedEvidence([]);
+      setCaptions({});
     } catch (err) {
       toast.error('Save failed', err.message || 'Please try again.');
     } finally {
@@ -247,11 +251,6 @@ export default function SafetyInspectionForm() {
         <div className="f28-box f28-box-tall">
           <span className="f28-label">Closed items / evidence ref.</span>
           <textarea className="f28-textarea" rows={3} value={form.closed_items} onChange={update('closed_items')} />
-          <EvidenceUpload
-            urls={closedEvidence}
-            onAddFiles={handleAddClosedEvidence}
-            onRemoveUrl={(url) => setClosedEvidence((u) => u.filter((x) => x !== url))}
-          />
         </div>
       </div>
 
@@ -278,6 +277,17 @@ export default function SafetyInspectionForm() {
           of
         </div>
       </footer>
+
+      <PhotoAttachments
+        captions={captions}
+        onCaption={(url, text) => setCaptions((c) => ({ ...c, [url]: text }))}
+        groups={[
+          { title: 'Closed items evidence', urls: closedEvidence, onAddFiles: handleAddClosedEvidence, onRemove: (url) => setClosedEvidence((u) => u.filter((x) => x !== url)) },
+          ...findings
+            .filter((f) => f.evidence_urls?.length)
+            .map((f) => ({ title: `Finding ${f.row_no}`, urls: f.evidence_urls, onRemove: (url) => setFindings((rows) => rows.map((r) => ({ ...r, evidence_urls: (r.evidence_urls || []).filter((x) => x !== url) }))) })),
+        ]}
+      />
 
       <div className="f28-form-actions no-print">
         <button className="f28-btn f28-btn-primary" onClick={handleSave} disabled={saving}>

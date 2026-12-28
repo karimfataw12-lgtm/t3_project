@@ -1,4 +1,4 @@
-import EvidenceUpload from '../../components/ui/EvidenceUpload';
+import RowPhotoButton from '../../components/ui/RowPhotoButton';
 import { uploadEvidence } from '../../lib/storage';
 import './FindingsTable.css';
 
@@ -37,13 +37,10 @@ export default function FindingsTable({ rows, onChange }) {
 
   async function addEvidence(index, files) {
     const uploaded = await Promise.all(files.map((f) => uploadEvidence(f)));
-    const row = rows[index];
-    updateRow(index, 'evidence_urls')([...(row.evidence_urls || []), ...uploaded]);
-  }
-
-  function removeEvidence(index, url) {
-    const row = rows[index];
-    updateRow(index, 'evidence_urls')((row.evidence_urls || []).filter((x) => x !== url));
+    // update the latest rows, so typing during an upload isn't lost
+    onChange((current) => current.map((r, i) =>
+      i === index ? { ...r, evidence_urls: [...(r.evidence_urls || []), ...uploaded] } : r
+    ));
   }
 
   return (
@@ -102,11 +99,7 @@ export default function FindingsTable({ rows, onChange }) {
                   value={row.evidence_date_verifier}
                   onChange={(e) => updateRow(index, 'evidence_date_verifier')(e.target.value)}
                 />
-                <EvidenceUpload
-                  urls={row.evidence_urls || []}
-                  onAddFiles={(files) => addEvidence(index, files)}
-                  onRemoveUrl={(url) => removeEvidence(index, url)}
-                />
+                <RowPhotoButton count={row.evidence_urls?.length} onAddFiles={(files) => addEvidence(index, files)} />
               </td>
               <td className="f28-col-tableaction no-print">
                 <button

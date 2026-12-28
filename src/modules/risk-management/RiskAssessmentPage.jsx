@@ -4,7 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { uploadEvidence, uploadSignature } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
 import SignatureCell from '../../components/ui/SignatureCell';
-import EvidenceUpload from '../../components/ui/EvidenceUpload';
+import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import ModuleTabs from '../../components/ui/ModuleTabs';
 import DATA from './formData.js';
 import ROWS from './rows.js';
@@ -361,9 +361,20 @@ function RiskAssessmentForm({ id }) {
               </tbody>
             </table>
           </div>
-          <h2>{t('photos', 'Evidence photos')}</h2>
-          <EvidenceUpload urls={doc.evidence} onAddFiles={addEvidence} onRemoveUrl={(url) => setDoc((d) => ({ ...d, evidence: d.evidence.filter((u) => u !== url) }))} />
         </section>
+      )}
+
+      {tab === 'hira' && (
+        <PhotoAttachments
+          captions={doc.captions || {}}
+          onCaption={(url, text) => setDoc((d) => ({ ...d, captions: { ...d.captions, [url]: text } }))}
+          groups={[{
+            title: doc.text.photos || 'Evidence photos',
+            urls: doc.evidence,
+            onAddFiles: addEvidence,
+            onRemove: (url) => setDoc((d) => ({ ...d, evidence: d.evidence.filter((u) => u !== url) })),
+          }]}
+        />
       )}
       </div>
     </div>

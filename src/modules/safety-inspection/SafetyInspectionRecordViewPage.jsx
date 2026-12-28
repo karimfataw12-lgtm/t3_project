@@ -9,11 +9,12 @@ import {
 } from '../../lib/storage';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import SignatureCell from '../../components/ui/SignatureCell';
-import EvidenceUpload from '../../components/ui/EvidenceUpload';
 import useToast from '../../components/ui/useToast';
 import './SafetyInspectionRecordViewPage.css';
 import './SafetyInspectionPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
+import PhotoAttachments from '../../components/ui/PhotoAttachments';
+import RowPhotoButton from '../../components/ui/RowPhotoButton';
 
 const EMPTY_FINDING = (row_no) => ({
   row_no,
@@ -40,6 +41,7 @@ export default function SafetyInspectionRecordViewPage() {
 
   // edit mode
   const [editing, setEditing] = useState(false);
+  const [editCaptions, setEditCaptions] = useState({});
   const [editForm, setEditForm] = useState(null);
   const [editFindings, setEditFindings] = useState([]);
   const [editSignatureFiles, setEditSignatureFiles] = useState({});
@@ -159,6 +161,7 @@ export default function SafetyInspectionRecordViewPage() {
 
     setEditSignatureFiles({});
     setEditClosedEvidence(inspection.closed_items_evidence || []);
+    setEditCaptions(inspection.photo_captions || {});
     setEditing(true);
   }
 
@@ -269,6 +272,7 @@ export default function SafetyInspectionRecordViewPage() {
         supervisor_signature_url: supervisorUrl,
         closeout_signature_url: closeoutUrl,
         closed_items_evidence: editClosedEvidence,
+        photo_captions: editCaptions,
         updated_at: new Date().toISOString(),
       };
 
@@ -557,11 +561,7 @@ export default function SafetyInspectionRecordViewPage() {
                           value={row.evidence_date_verifier}
                           onChange={(e) => editFindingChange(index, 'evidence_date_verifier', e.target.value)}
                         />
-                        <EvidenceUpload
-                          urls={row.evidence_urls || []}
-                          onAddFiles={(files) => addEditFindingEvidence(index, files)}
-                          onRemoveUrl={(url) => removeEditFindingEvidence(index, url)}
-                        />
+                        <RowPhotoButton count={row.evidence_urls?.length} onAddFiles={(files) => addEditFindingEvidence(index, files)} />
                       </td>
                       <td className="f28-col-tableaction no-print">
                         <button
@@ -609,13 +609,6 @@ export default function SafetyInspectionRecordViewPage() {
                       <td className="f28v-cell f28v-cell-multiline">{row.owner_due_date || ''}</td>
                       <td className="f28v-cell f28v-cell-multiline">
                         {row.evidence_date_verifier || ''}
-                        {row.evidence_urls?.length > 0 && (
-                          <div className="f28v-evidence">
-                            {row.evidence_urls.map((url) => (
-                              <StoredImg key={url} src={url} alt="Evidence" className="f28v-row-evidence-img" />
-                            ))}
-                          </div>
-                        )}
                       </td>
                     </tr>
                   ))
@@ -660,22 +653,10 @@ export default function SafetyInspectionRecordViewPage() {
             {editing ? (
               <>
                 <textarea className="f28-textarea" rows={3} value={form.closed_items} onChange={editUpdate('closed_items')} />
-                <EvidenceUpload
-                  urls={editClosedEvidence}
-                  onAddFiles={handleAddEditClosedEvidence}
-                  onRemoveUrl={(url) => setEditClosedEvidence((u) => u.filter((x) => x !== url))}
-                />
               </>
             ) : (
               <>
                 <div className="f28v-value f28v-multiline">{inspection.closed_items || ''}</div>
-                {inspection.closed_items_evidence?.length > 0 && (
-                  <div className="f28v-evidence">
-                    {inspection.closed_items_evidence.map((url) => (
-                      <StoredImg key={url} src={url} alt="Evidence" className="f28v-evidence-img" />
-                    ))}
-                  </div>
-                )}
               </>
             )}
           </div>
@@ -785,6 +766,18 @@ export default function SafetyInspectionRecordViewPage() {
           </div>
         </footer>
       </div>
+
+      <PhotoAttachments
+        captions={editing ? editCaptions : inspection.photo_captions || {}}
+        onCaption={editing ? (url, text) => setEditCaptions((c) => ({ ...c, [url]: text })) : undefined}
+        groups={[
+          { title: 'Closed items evidence', urls: editing ? editClosedEvidence : inspection.closed_items_evidence || [], onAddFiles: editing ? handleAddEditClosedEvidence : undefined, onRemove: editing ? (url) => setEditClosedEvidence((u) => u.filter((x) => x !== url)) : undefined },
+          ...(editing ? editFindings : findings)
+            .filter((f) => f.evidence_urls?.length)
+            .map((f) => ({ title: `Finding ${f.row_no}`, urls: f.evidence_urls, onRemove: editing ? (url) => setEditFindings((rows) => rows.map((r) => ({ ...r, evidence_urls: (r.evidence_urls || []).filter((x) => x !== url) }))) : undefined })),
+        ]}
+      />
+
 
       <ConfirmModal
         open={confirmOpen}

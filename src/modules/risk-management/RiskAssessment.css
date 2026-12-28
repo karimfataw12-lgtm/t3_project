@@ -70,3 +70,7 @@
 
 .ra001 .ra-start { color: #fff; align-self: center; }
 .ra001 .ra-start select { font: inherit; padding: 6px; max-width: 220px; }
+
+/* photo attachments below the HIRA sheet */
+.ra001 section.pa { max-width: 1700px; margin: 12px auto; padding: 12px; }
+@media print { .ra001 section.pa { margin: 0; padding: 0; } .ra001 section.pa.pa-noprint { display: none; } }
