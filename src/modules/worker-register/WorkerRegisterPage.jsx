@@ -57,7 +57,7 @@ export default function WorkerRegisterPage() {
     return workers.filter((w) => {
       if (statusFilter !== 'all' && (w.status || 'active') !== statusFilter) return false;
       if (!q) return true;
-      const haystack = `${w.worker_code || ''} ${w.full_name || ''} ${w.company || ''} ${w.trade || ''}`.toLowerCase();
+      const haystack = `${w.worker_code || ''} ${w.full_name || ''} ${w.company || ''} ${w.trade || ''} ${w.phone || ''}`.toLowerCase();
       return haystack.includes(q);
     });
   }, [workers, search, statusFilter]);
@@ -182,7 +182,7 @@ export default function WorkerRegisterPage() {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Name, code, company, trade"
+            placeholder="Name, code, contact, company, trade"
           />
         </label>
 
@@ -225,6 +225,7 @@ export default function WorkerRegisterPage() {
             <tr>
               <th>Code</th>
               <th>Name</th>
+              <th>Contact</th>
               <th>Company</th>
               <th>Trade</th>
               <th className="wr-col-status">Status</th>
@@ -236,6 +237,7 @@ export default function WorkerRegisterPage() {
               <tr key={w.id}>
                 <td>{w.worker_code || '—'}</td>
                 <td>{w.full_name || '—'}</td>
+                <td>{w.phone ? <a href={`tel:${w.phone}`}>{w.phone}</a> : '—'}</td>
                 <td>{w.company || '—'}</td>
                 <td>{w.trade || '—'}</td>
                 <td className="wr-col-status">
