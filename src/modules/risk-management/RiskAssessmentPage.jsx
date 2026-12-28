@@ -15,7 +15,7 @@ import './RiskAssessment.css';
 import StoredImg from '../../components/ui/StoredImg';
 
 // signature boxes: team, approvals, attendance register, facilitator
-const SIG = /^(ts\d|a\ds|r\d+_[13]|fs)$/;
+const SIG = /^(ts\d+|a\ds|r\d+_[13]|fs)$/;
 const EMPTY = { values: {}, signatures: {}, evidence: [], text: {}, logo: '' };
 
 const Field = memo(function Field({ k, value, set }) {
@@ -44,11 +44,11 @@ const buildRows = (d) => d.rows || ROWS.map((row, i) => (typeof row === 'string'
   : { id: uid(), cells: row.map((c, j) => d.values?.[`x${i}_${j}`] ?? c) }));
 
 // names, dates and signature lines never go into a template
-const PERSONAL = /^(review|date|trdate|fdt|fn|a\dn|a\dd|tn\d|tt\d|r\d+_\d)$/;
+const PERSONAL = /^(review|date|trdate|fdt|fn|a\dn|a\dd|tn\d+|tt\d+|r\d+_\d)$/;
 const forTemplate = (d) => {
   const values = Object.fromEntries(Object.entries(d.values).filter(([k]) => !/^x\d+_/.test(k) && !PERSONAL.test(k)));
   ['date', 'a0n', 'a0d'].forEach((k) => { values[k] = ''; });
-  return { values, text: d.text, logo: d.logo, rows: d.rows };
+  return { values, text: d.text, logo: d.logo, rows: d.rows, team: d.team, attendance: d.attendance };
 };
 
 // every pre-filled box emptied, with one section to start from
@@ -80,7 +80,36 @@ const Row = memo(function Row({ row, editing, setCell, act }) {
   return <tr>{[0, 1, 2, 3, 4, 5, 6].map(cell)}{rr(4)}{[7, 8, 9, 10].map(cell)}{rr(8)}{[11, 12].map(cell)}</tr>;
 });
 
-function Sheet({ doc, name, t, logo, values, set, sigs, sign }) {
+// team and attendance rows can be added and removed; each row has its own number
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const LISTS = {
+  team: { marker: /^tn\d+$/, first: range(5), add: '+ Add team member', key: (k, n) => k.replace(/\d+$/, n) },
+  attendance: { marker: /^r\d+_0$/, first: range(13), add: '+ Add attendance row', key: (k, n) => k.replace(/^r\d+/, `r${n}`) },
+};
+const DEFAULTS = Object.fromEntries(
+  [...DATA.cover.rows, ...DATA.training.rows].flat().filter((c) => c.k).map((c) => [c.k, c.d])
+);
+
+// swaps the fixed block of rows for one row per entry in the assessment's list
+function expand(rows, list, ids) {
+  const isRow = (r) => r.some((c) => c.k && list.marker.test(c.k));
+  const start = rows.findIndex(isRow);
+  if (start < 0) return rows;
+  const made = ids.map((n) => Object.assign(
+    rows[start].map((c) => {
+      const k = list.key(c.k, n);
+      return { ...c, k, d: DEFAULTS[k] ?? '' };
+    }),
+    { entry: n },
+  ));
+  return [...rows.slice(0, start), ...made, ...rows.slice(start).filter((r) => !isRow(r))];
+}
+
+function Sheet({ doc, name, t, logo, values, set, sigs, sign, entries, editing, addEntry, removeEntry }) {
+  const listName = name === 'cover' ? 'team' : name === 'training' ? 'attendance' : null;
+  const rows = listName ? expand(doc.rows, LISTS[listName], entries[listName]) : doc.rows;
+  // labels keep their original number, however many rows come before them
+  const labelRow = (r) => doc.rows.indexOf(r);
   return (
     <>
       <header>
@@ -89,15 +118,22 @@ function Sheet({ doc, name, t, logo, values, set, sigs, sign }) {
       </header>
       <div className="doc">{doc.meta.map((m, i) => <b key={i}>{t(`${name}.meta${i}`, m)}</b>)}</div>
       <table><tbody>
-        {doc.rows.map((r, i) => (
-          <tr key={i}>{r.map((c, j) => {
+        {rows.map((r) => {
+          const i = labelRow(r);
+          return (
+          <tr key={r.entry != null ? `e${r.entry}` : i}>{r.map((c, j) => {
             const Tag = c.h ? 'th' : 'td';
             return <Tag key={j} colSpan={c.n} className={c.b ? 'band' : undefined}>{!c.k ? t(`${name}.r${i}c${j}`, c.t) : SIG.test(c.k)
               ? <SignatureCell typed={sigs[c.k]?.typed} imageUrl={sigs[c.k]?.url} onApply={(s) => sign(c.k, s)} />
-              : <Field k={c.k} value={values[c.k] ?? c.d} set={set} />}</Tag>;
+              : <Field k={c.k} value={values[c.k] ?? c.d} set={set} />}
+              {j === 0 && editing && r.entry != null && (
+                <button type="button" className="ra-tool no" onClick={() => removeEntry(listName, r.entry)}>✕ Remove row</button>
+              )}</Tag>;
           })}</tr>
-        ))}
+          );
+        })}
       </tbody></table>
+      {listName && <button type="button" className="ra-tool no" onClick={() => addEntry(listName)}>{LISTS[listName].add}</button>}
     </>
   );
 }
@@ -182,6 +218,29 @@ function RiskAssessmentForm({ id }) {
     else toast.success('Template saved', 'Find it under Settings.');
   }
 
+  const entries = {
+    team: doc.team || LISTS.team.first,
+    attendance: doc.attendance || LISTS.attendance.first,
+  };
+
+  const addEntry = (list) => setDoc((d) => {
+    const ids = d[list] || LISTS[list].first;
+    return { ...d, [list]: [...ids, Math.max(99, ...ids) + 1] };
+  });
+
+  function removeEntry(list, n) {
+    if (!window.confirm('Remove this row and what is typed in it?')) return;
+    const gone = new RegExp(list === 'team' ? `^t[ndst]${n}$` : `^r${n}_`);
+    const keep = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !gone.test(k)));
+    setDoc((d) => ({
+      ...d,
+      [list]: (d[list] || LISTS[list].first).filter((x) => x !== n),
+      values: keep(d.values),
+      signatures: keep(d.signatures),
+    }));
+    toast.success('Row removed', 'Click Save to keep this change.');
+  }
+
   // a heading or label: an input while editing, plain text otherwise
   const t = (k, fallback) => {
     const value = doc.text[k] ?? fallback;
@@ -242,7 +301,7 @@ function RiskAssessmentForm({ id }) {
   const btn = (label, onClick, on) => <button type="button" className={on ? 'ra-btn on' : 'ra-btn'} onClick={onClick}>{label}</button>;
   const W = [11, 10, 11, 4, 2.5, 2.5, 2.5, 3, 28, 2.5, 2.5, 2.5, 3, 8, 9];
   const heads = ['Task / operational step', 'Hazard description / potential', 'Potential risk outcome', 'Loss type S/H/E/Q/P'];
-  const sheet = { values: doc.values, set, sigs: doc.signatures, sign, t, logo: doc.logo };
+  const sheet = { values: doc.values, set, sigs: doc.signatures, sign, t, logo: doc.logo, entries, editing, addEntry, removeEntry };
 
   if (loading) return <div>Loading…</div>;
   if (error) return <div><ModuleTabs tabs={TABS} /><p>Could not open this assessment: {error}</p></div>;
