@@ -5,6 +5,7 @@ import useToast from '../../components/ui/useToast';
 import AttendeesTable from './AttendeesTable';
 import SignOffSection from './SignOffSection';
 import './SiteInductionForm.css';
+import DateTimeField from '../../components/ui/DateTimeField';
 
 const EMPTY = {
   record_no: '',
@@ -78,37 +79,27 @@ export default function SiteInductionForm() {
         })
       );
 
-      const { data: induction, error: inductionError } = await supabase
-        .from('site_inductions')
-        .insert([{
-          ...form,
-          led_by_signature_url: ledByUrl,
-          host_signature_url: hostUrl,
-          status: 'submitted',
-        }])
-        .select()
-        .single();
-
-      if (inductionError) throw inductionError;
-
-      const rows = attendeesWithUrls
-        .filter(
-          (a) =>
+      const rows = attendeesWithUrls.filter((a) =>
             a.name_id ||
             a.company_role ||
             a.plant_induction_ref ||
             a.date_expiry ||
             a.signature_text ||
-            a.signature_url
-        )
-        .map((a) => ({ ...a, induction_id: induction.id }));
+            a.signature_url);
 
-      if (rows.length) {
-        const { error: attError } = await supabase
-          .from('site_induction_attendees')
-          .insert(rows);
-        if (attError) throw attError;
-      }
+      // one call: the record and its rows save together or not at all
+      const { error: saveError } = await supabase.rpc('save_with_rows', {
+        p_form: 'site_induction',
+        p_id: null,
+        p_record: {
+          ...form,
+          led_by_signature_url: ledByUrl,
+          host_signature_url: hostUrl,
+          status: 'submitted',
+        },
+        p_rows: rows,
+      });
+      if (saveError) throw saveError;
 
       toast.success('Induction saved', 'The site induction record has been saved.');
       setForm(EMPTY);
@@ -218,7 +209,9 @@ export default function SiteInductionForm() {
         </div>
         <div className="si-box">
           <span className="si-label">Induction ref. and time</span>
-          <input className="si-input" value={form.induction_ref_time} onChange={update('induction_ref_time')} />
+          <DateTimeField kind="time" label="Induction ref" withText placeholder="Induction ref." className="si-input"
+                value={form.induction_ref_time}
+                onChange={(v) => setForm((f) => ({ ...f, induction_ref_time: v }))} />
         </div>
         <div className="si-box">
           <span className="si-label">Language / interpreter</span>
@@ -257,7 +250,9 @@ export default function SiteInductionForm() {
         </div>
         <div className="si-box si-box-tall">
           <span className="si-label">Escort or action owner and due date</span>
-          <textarea className="si-textarea" rows={3} value={form.escort_action_due} onChange={update('escort_action_due')} />
+          <DateTimeField kind="date" label="Escort or action owner" withText multiline placeholder="Escort or action owner" className="si-textarea"
+                value={form.escort_action_due}
+                onChange={(v) => setForm((f) => ({ ...f, escort_action_due: v }))} />
         </div>
       </div>
 
