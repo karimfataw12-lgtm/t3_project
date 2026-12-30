@@ -57,3 +57,35 @@
   border-color: #0f2a3d;
   box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.35);
 }
+
+/* Settings > Targets: compact cards in a tidy grid */
+.rm-records form:has(label) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  max-width: 820px;
+}
+
+.rm-records form:has(label) label {
+  max-width: none !important;
+  justify-content: space-between;
+  gap: 8px !important;
+  padding: 12px 14px;
+  border: 1px solid #dde4ea;
+  border-radius: 10px;
+  background: #fff;
+  color: #0f2a3d;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rm-records form:has(label) label input {
+  flex: none;
+  width: 100%;
+  max-width: none;
+  height: 38px;
+}
+
+.rm-records form:has(label) > div {
+  grid-column: 1 / -1;
+}

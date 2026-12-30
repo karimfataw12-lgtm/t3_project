@@ -16,7 +16,7 @@ const TABLES = [
   'ppe_issues', 'ppe_issue_items',
   'store_items', 'store_item_variants', 'store_movements',
   'manhour_entries', 'manhour_settings', 'projects', 'workers',
-  'risk_assessments', 'risk_templates', 'option_lists',
+  'risk_assessments', 'risk_templates', 'option_lists', 'app_settings',
 ];
 const BUCKETS = ['signatures', 'evidence'];
 
@@ -58,7 +58,7 @@ const problems = [];
 async function readAll(table) {
   const rows = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from(table).select('*').order('id').range(from, from + 999);
+    const { data, error } = await supabase.from(table).select('*').order(table === 'app_settings' ? 'key' : 'id').range(from, from + 999);
     if (error) throw error;
     rows.push(...data);
     if (data.length < 1000) return rows;

@@ -7,17 +7,33 @@ import '../toolbox-talk/RecordsPage.css';
 import '../risk-management/RiskRecordsPage.css';
 
 // add a line here (and use useOptions in the form) to manage another list
-const LISTS = [{ key: 'inspection_type', name: 'Inspection types' }];
+// "counts" lists what an entry means to the report, whatever you name it
+const LISTS = [
+  { key: 'inspection_type', name: 'Inspection types' },
+  { key: 'incident_classification', name: 'Incident classifications', counts: [
+    ['fatality', 'Fatality'], ['lti', 'LTI'], ['mti', 'MTI'], ['first_aid', 'First aid'], ['other', 'Not an injury']] },
+  { key: 'action_status', name: 'Finding and incident statuses', counts: [
+    ['open', 'Open'], ['progress', 'In progress'], ['closed', 'Closed']] },
+];
 
 export default function ListsPage() {
   const toast = useToast();
   const [listKey, setListKey] = useState(LISTS[0].key);
   const [items, setItems] = useState(null);
   const [text, setText] = useState('');
+  const [countsAs, setCountsAs] = useState('');
+  const counts = LISTS.find((l) => l.key === listKey).counts;
+
+  const countsPicker = (value, onChange) => (
+    <select aria-label="Counts as" value={value} onChange={onChange}>
+      <option value="">Counts as…</option>
+      {counts.map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+    </select>
+  );
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('option_lists')
-      .select('id, label, position').eq('list_key', listKey).order('position');
+      .select('id, label, position, counts_as').eq('list_key', listKey).order('position');
     if (error) toast.error('Could not load the list', error.message);
     setItems(data || []);
   }, [listKey, toast]);
@@ -42,8 +58,12 @@ export default function ListsPage() {
     e.preventDefault();
     const label = clean(text);
     if (!label) return;
+    if (counts && !countsAs) {
+      toast.error('Choose "Counts as"', 'The report needs it to count this entry.');
+      return;
+    }
     const position = items.reduce((max, i) => Math.max(max, i.position), 0) + 1;
-    if (await run(supabase.from('option_lists').insert([{ list_key: listKey, label, position }]), 'Added')) setText('');
+    if (await run(supabase.from('option_lists').insert([{ list_key: listKey, label, position, counts_as: counts ? countsAs : null }]), 'Added')) setText('');
   }
 
   function rename(item) {
@@ -70,21 +90,26 @@ export default function ListsPage() {
       <ModuleTabs tabs={TABS} />
       <div className="records-head"><h1 className="records-title">Lists</h1></div>
       <p>
-        <select value={listKey} onChange={(e) => { setItems(null); setListKey(e.target.value); }}>
+        <select value={listKey} onChange={(e) => { setItems(null); setCountsAs(''); setListKey(e.target.value); }}>
           {LISTS.map((l) => <option key={l.key} value={l.key}>{l.name}</option>)}
         </select>
       </p>
       <form onSubmit={add}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="New entry" aria-label="New entry" />{' '}
+        {counts && countsPicker(countsAs, (e) => setCountsAs(e.target.value))}
         <button type="submit" className="rm-btn" disabled={!items}>Add</button>
       </form>
       {!items ? <p className="records-empty">Loading…</p> : !items.length ? <p className="records-empty">The list is empty.</p> : (
         <table className="records-table">
-          <thead><tr><th>Entry</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Entry</th>{counts && <th>Counts as</th>}<th>Actions</th></tr></thead>
           <tbody>
             {items.map((item, i) => (
               <tr key={item.id}>
                 <td>{item.label}</td>
+                {counts && (
+                  <td>{countsPicker(item.counts_as || '', (e) => e.target.value
+                    && run(supabase.from('option_lists').update({ counts_as: e.target.value }).eq('id', item.id), 'Updated'))}</td>
+                )}
                 <td>
                   <button type="button" className="rm-btn" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
                   <button type="button" className="rm-btn" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}>↓</button>
