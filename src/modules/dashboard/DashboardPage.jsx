@@ -7,6 +7,7 @@ import './DashboardPage.css';
 import SafetyTriangle from './SafetyTriangle';
 import CapaCards from '../capa/CapaCards';
 import CapaClosureChart from '../capa/CapaClosureChart';
+import IncidentCharts from './IncidentCharts';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -290,6 +291,8 @@ export default function DashboardPage() {
 
         <CapaClosureChart />
       </div>
+
+      <IncidentCharts />
 
       <SafetyTriangle />
 

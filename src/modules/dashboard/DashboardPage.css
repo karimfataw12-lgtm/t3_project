@@ -57,21 +57,24 @@
 }
 
 .dash-kpi-label {
-  font-size: 11.5px;
+  font-size: 16px;
   font-weight: 600;
-  color: #5b6b7a;
+  /* color: #5b6b7a; */
+  color: #000;
+  text-align: center;
 }
 
 .dash-kpi-value {
   font-size: 26px;
   font-weight: 800;
   color: #0f2a3d;
+  text-align: center;
 }
 
 /* Module cards */
 .dash-cards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
 }
 
@@ -95,15 +98,18 @@
 }
 
 .dash-card-title {
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 700;
   color: #0f2a3d;
+  align-items: center;
+ 
 }
 
 .dash-card-value {
   font-size: 24px;
   font-weight: 800;
   color: #111;
+ 
 }
 
 .dash-card-chip {
@@ -343,4 +349,62 @@
 .dash-kpi,
 .dash-chart-card {
   cursor: pointer;
+}
+
+
+/* desktop: three doughnuts on one row */
+@media screen and (min-width: 801px) {
+  .dash-charts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dash-charts .dash-chart-card {
+    min-width: 0;
+    padding: 14px;
+  }
+
+  .dash-charts .dash-chart-body {
+    gap: 12px;
+  }
+
+  .dash-charts .dash-donut {
+    width: 96px;
+    height: 96px;
+  }
+
+  .dash-charts .dash-donut-hole {
+    width: 62px;
+    height: 62px;
+  }
+
+  .dash-charts .dash-donut-total {
+    font-size: 17px;
+  }
+
+  .dash-charts .dash-legend {
+    min-width: 0;
+    font-size: 11.5px;
+  }
+}
+
+/* narrower desktop windows: legend goes under the doughnut */
+@media screen and (min-width: 801px) and (max-width: 1200px) {
+  .dash-charts .dash-chart-body {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dash-charts .dash-legend {
+    width: 100%;
+  }
+
+  .dash-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dash-cards .dash-card {
+    min-width: 0;
+  }
+
+
 }
