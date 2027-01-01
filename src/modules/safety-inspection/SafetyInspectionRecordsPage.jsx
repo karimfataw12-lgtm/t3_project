@@ -11,6 +11,15 @@ const TABS = [
 
 let cachedRecords = null;
 
+// an inspection's status follows its findings
+function overall(findings = []) {
+  if (!findings.length) return 'No findings';
+  const closed = findings.filter((x) => x.status_counts === 'closed').length;
+  if (closed === findings.length) return 'Closed';
+  const started = closed || findings.some((x) => x.status_counts === 'progress');
+  return `${started ? 'In progress' : 'Open'} (${closed} of ${findings.length} closed)`;
+}
+
 export default function SafetyInspectionRecordsPage() {
   const [records, setRecords] = useState(cachedRecords || []);
   const [loading, setLoading] = useState(!cachedRecords);
@@ -27,7 +36,7 @@ export default function SafetyInspectionRecordsPage() {
 
       const { data, error: loadError } = await supabase
         .from('safety_inspections')
-        .select('id, record_no, date, work_area, inspection_type_time, created_at')
+        .select('id, record_no, date, work_area, inspection_type_time, created_at, safety_inspection_findings(status_counts)')
         .order('created_at', { ascending: false });
 
       if (!mountedRef.current) return;
@@ -79,6 +88,7 @@ export default function SafetyInspectionRecordsPage() {
               <th>Date</th>
               <th>Work area / platform</th>
               <th>Inspection type / time</th>
+              <th>Status</th>
               <th className="f28-records-actions-col">Actions</th>
             </tr>
           </thead>
@@ -89,6 +99,7 @@ export default function SafetyInspectionRecordsPage() {
                 <td>{r.date || '—'}</td>
                 <td>{r.work_area || '—'}</td>
                 <td>{r.inspection_type_time || '—'}</td>
+                <td>{overall(r.safety_inspection_findings)}</td>
                 <td className="f28-records-actions-col">
                   <Link
                     to={`/safety-inspection/records/${r.id}`}

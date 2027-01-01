@@ -3,22 +3,17 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import ModuleTabs from '../../components/ui/ModuleTabs';
 import './HazardReportRecordsPage.css';
+import useHazardStatuses from '../../lib/useHazardStatuses';
 
 const TABS = [
   { label: 'New report', to: '/hazard-report', end: true },
   { label: 'Records', to: '/hazard-report/records', end: true },
 ];
 
-const STATUS_LABELS = {
-  open: 'Open',
-  escalated: 'Escalated',
-  awaiting: 'Awaiting verification',
-  closed: 'Closed',
-};
-
 let cachedRecords = null;
 
 export default function HazardReportRecordsPage() {
+  const { labels: STATUS_LABELS } = useHazardStatuses();
   const [records, setRecords] = useState(cachedRecords || []);
   const [loading, setLoading] = useState(!cachedRecords);
   const [refreshing, setRefreshing] = useState(false);

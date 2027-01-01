@@ -12,6 +12,7 @@ import './IncidentReportRecordViewPage.css';
 import './IncidentReportPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
 import DateTimeField from '../../components/ui/DateTimeField';
+import ListSelect from '../../components/ui/ListSelect';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -371,6 +372,25 @@ export default function IncidentReportRecordViewPage() {
         </div>
 
         {/* Row 2 */}
+        {editing ? (
+          <div className="f26-grid f26-grid-2">
+            <div className="f26-box">
+              <span className="f26-label">Classification</span>
+              <ListSelect listKey="incident_classification" label="Classification" className="f26-input" value={editForm.classification ?? report.classification}
+                onChange={(v, counts) => setEditForm((f) => ({ ...f, classification: v, classification_counts: counts }))} />
+            </div>
+            <div className="f26-box">
+              <span className="f26-label">Status</span>
+              <ListSelect listKey="action_status" label="Status" className="f26-input" value={editForm.status ?? report.status}
+                onChange={(v, counts) => setEditForm((f) => ({ ...f, status: v, status_counts: counts }))} />
+            </div>
+          </div>
+        ) : (
+          <div className="f26-grid f26-grid-2">
+            <div className="f26-box"><span className="f26-label">Classification</span><span>{report.classification}</span></div>
+            <div className="f26-box"><span className="f26-label">Status</span><span>{report.status}</span></div>
+          </div>
+        )}
         <div className="f26-grid f26-grid-3">
           <div className="f26-box">
             <span className="f26-label">Incident date and time</span>

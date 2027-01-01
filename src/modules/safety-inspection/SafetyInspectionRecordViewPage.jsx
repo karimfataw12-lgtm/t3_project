@@ -17,6 +17,8 @@ import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import RowPhotoButton from '../../components/ui/RowPhotoButton';
 import InspectionTypeTime from './InspectionTypeTime';
 import DateTimeField from '../../components/ui/DateTimeField';
+import ListSelect from '../../components/ui/ListSelect';
+import NameTags from '../../components/ui/NameTags';
 
 const EMPTY_FINDING = (row_no) => ({
   row_no,
@@ -153,6 +155,8 @@ export default function SafetyInspectionRecordViewPage() {
             row_no: i + 1,
             location_finding: f.location_finding || '',
             priority: f.priority || '',
+            status: f.status || '',
+            status_counts: f.status_counts || '',
             immediate_action: f.immediate_action || '',
             owner_due_date: f.owner_due_date || '',
             evidence_date_verifier: f.evidence_date_verifier || '',
@@ -426,7 +430,8 @@ export default function SafetyInspectionRecordViewPage() {
           <div className="f28-box">
             <span className="f28-label">Team or subcontractor</span>
             {editing ? (
-              <input className="f28-input" value={form.team_subcontractor} onChange={editUpdate('team_subcontractor')} />
+              <NameTags label="Team or subcontractor" value={editForm.team_subcontractor}
+                onChange={(v) => setEditForm((f) => ({ ...f, team_subcontractor: v }))} />
             ) : (
               <div className="f28v-value">{inspection.team_subcontractor || ''}</div>
             )}
@@ -515,7 +520,7 @@ export default function SafetyInspectionRecordViewPage() {
                   <tr>
                     <th className="f28-col-no">#</th>
                     <th className="f28-col-finding">Location / finding</th>
-                    <th className="f28-col-priority">Priority</th>
+                    <th className="f28-col-priority">Priority / status</th>
                     <th className="f28-col-action">Immediate action / correction required</th>
                     <th className="f28-col-owner">Owner and due date</th>
                     <th className="f28-col-evidence">Evidence, date and verifier</th>
@@ -535,11 +540,10 @@ export default function SafetyInspectionRecordViewPage() {
                         />
                       </td>
                       <td>
-                        <input
-                          className="f28-cell-input"
-                          value={row.priority}
-                          onChange={(e) => editFindingChange(index, 'priority', e.target.value)}
-                        />
+                        <ListSelect listKey="finding_priority" label="Priority" className="f28-cell-input" value={row.priority}
+                  onChange={(v) => editFindingChange(index, 'priority', v)} />
+                        <ListSelect listKey="action_status" label="Finding status" className="f28-cell-input" value={row.status}
+                          onChange={(v, counts) => { editFindingChange(index, 'status', v); editFindingChange(index, 'status_counts', counts); }} />
                       </td>
                       <td>
                         <textarea
@@ -585,7 +589,7 @@ export default function SafetyInspectionRecordViewPage() {
                 <tr>
                   <th className="f28-col-no">#</th>
                   <th className="f28-col-finding">Location / finding</th>
-                  <th className="f28-col-priority">Priority</th>
+                  <th className="f28-col-priority">Priority / status</th>
                   <th className="f28-col-action">Immediate action / correction required</th>
                   <th className="f28-col-owner">Owner and due date</th>
                   <th className="f28-col-evidence">Evidence, date and verifier</th>
@@ -601,7 +605,7 @@ export default function SafetyInspectionRecordViewPage() {
                     <tr key={row.id}>
                       <td className="f28-col-no">{row.row_no}</td>
                       <td className="f28v-cell f28v-cell-multiline">{row.location_finding || ''}</td>
-                      <td className="f28v-cell">{row.priority || ''}</td>
+                      <td className="f28v-cell">{row.priority || ''}{row.status ? <div>{row.status}</div> : null}</td>
                       <td className="f28v-cell f28v-cell-multiline">{row.immediate_action || ''}</td>
                       <td className="f28v-cell f28v-cell-multiline">{row.owner_due_date || ''}</td>
                       <td className="f28v-cell f28v-cell-multiline">
@@ -770,7 +774,7 @@ export default function SafetyInspectionRecordViewPage() {
         captions={editing ? editCaptions : inspection.photo_captions || {}}
         onCaption={editing ? (url, text) => setEditCaptions((c) => ({ ...c, [url]: text })) : undefined}
         groups={[
-          { title: 'General photos', urls: editing ? editClosedEvidence : inspection.closed_items_evidence || [], onAddFiles: editing ? handleAddEditClosedEvidence : undefined, onRemove: editing ? (url) => setEditClosedEvidence((u) => u.filter((x) => x !== url)) : undefined },
+          { title: 'Closed items evidence', urls: editing ? editClosedEvidence : inspection.closed_items_evidence || [], onAddFiles: editing ? handleAddEditClosedEvidence : undefined, onRemove: editing ? (url) => setEditClosedEvidence((u) => u.filter((x) => x !== url)) : undefined },
           ...(editing ? editFindings : findings)
             .filter((f) => f.evidence_urls?.length)
             .map((f) => ({ title: `Finding ${f.row_no}`, urls: f.evidence_urls, onRemove: editing ? (url) => setEditFindings((rows) => rows.map((r) => ({ ...r, evidence_urls: (r.evidence_urls || []).filter((x) => x !== url) }))) : undefined })),

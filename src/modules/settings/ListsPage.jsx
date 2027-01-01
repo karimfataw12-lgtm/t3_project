@@ -10,8 +10,10 @@ import '../risk-management/RiskRecordsPage.css';
 // "counts" lists what an entry means to the report, whatever you name it
 const LISTS = [
   { key: 'inspection_type', name: 'Inspection types' },
+  { key: 'finding_priority', name: 'Finding priorities', counts: [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
   { key: 'incident_classification', name: 'Incident classifications', counts: [
     ['fatality', 'Fatality'], ['lti', 'LTI'], ['mti', 'MTI'], ['first_aid', 'First aid'], ['other', 'Not an injury']] },
+  { key: 'hazard_status', name: 'Hazard report statuses (reword only)', fixed: true },
   { key: 'action_status', name: 'Finding and incident statuses', counts: [
     ['open', 'Open'], ['progress', 'In progress'], ['closed', 'Closed']] },
 ];
@@ -22,7 +24,7 @@ export default function ListsPage() {
   const [items, setItems] = useState(null);
   const [text, setText] = useState('');
   const [countsAs, setCountsAs] = useState('');
-  const counts = LISTS.find((l) => l.key === listKey).counts;
+  const { counts, fixed } = LISTS.find((l) => l.key === listKey);
 
   const countsPicker = (value, onChange) => (
     <select aria-label="Counts as" value={value} onChange={onChange}>
@@ -94,11 +96,13 @@ export default function ListsPage() {
           {LISTS.map((l) => <option key={l.key} value={l.key}>{l.name}</option>)}
         </select>
       </p>
+      {!fixed && (
       <form onSubmit={add}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="New entry" aria-label="New entry" />{' '}
         {counts && countsPicker(countsAs, (e) => setCountsAs(e.target.value))}
         <button type="submit" className="rm-btn" disabled={!items}>Add</button>
       </form>
+      )}
       {!items ? <p className="records-empty">Loading…</p> : !items.length ? <p className="records-empty">The list is empty.</p> : (
         <table className="records-table">
           <thead><tr><th>Entry</th>{counts && <th>Counts as</th>}<th>Actions</th></tr></thead>
@@ -111,10 +115,14 @@ export default function ListsPage() {
                     && run(supabase.from('option_lists').update({ counts_as: e.target.value }).eq('id', item.id), 'Updated'))}</td>
                 )}
                 <td>
+                  {!fixed && (
+                    <>
                   <button type="button" className="rm-btn" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
                   <button type="button" className="rm-btn" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}>↓</button>
+                    </>
+                  )}
                   <button type="button" className="rm-btn" onClick={() => rename(item)}>Rename</button>
-                  <button type="button" className="rm-btn rm-btn-danger" onClick={() => remove(item)}>Delete</button>
+                  {!fixed && <button type="button" className="rm-btn rm-btn-danger" onClick={() => remove(item)}>Delete</button>}
                 </td>
               </tr>
             ))}

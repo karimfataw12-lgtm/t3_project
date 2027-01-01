@@ -1,0 +1,5 @@
+.name-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.name-tag { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid #cbd5dd; border-radius: 999px; background: #f4f6f8; font-size: 13px; }
+.name-tag button { border: 0; background: none; color: #b42318; cursor: pointer; padding: 0; }
+.name-tags input { flex: 1 1 160px; min-width: 0; border: 0; border-bottom: 1px solid #cbd5dd; padding: 4px 0; font: inherit; background: transparent; }
+@media print { .name-tag { border: 0; background: none; padding: 0; } .name-tag:not(:last-of-type)::after { content: ','; } }

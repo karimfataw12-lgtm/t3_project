@@ -2,6 +2,7 @@ import RowPhotoButton from '../../components/ui/RowPhotoButton';
 import { uploadEvidence } from '../../lib/storage';
 import './FindingsTable.css';
 import DateTimeField from '../../components/ui/DateTimeField';
+import ListSelect from '../../components/ui/ListSelect';
 
 export default function FindingsTable({ rows, onChange }) {
   function updateRow(index, field) {
@@ -51,7 +52,7 @@ export default function FindingsTable({ rows, onChange }) {
           <tr>
             <th className="f28-col-no">#</th>
             <th className="f28-col-finding">Location / finding</th>
-            <th className="f28-col-priority">Priority</th>
+            <th className="f28-col-priority">Priority / status</th>
             <th className="f28-col-action">Immediate action / correction required</th>
             <th className="f28-col-owner">Owner and due date</th>
             <th className="f28-col-evidence">Evidence, date and verifier</th>
@@ -71,11 +72,10 @@ export default function FindingsTable({ rows, onChange }) {
                 />
               </td>
               <td>
-                <input
-                  className="f28-cell-input"
-                  value={row.priority}
-                  onChange={(e) => updateRow(index, 'priority')(e.target.value)}
-                />
+                <ListSelect listKey="finding_priority" label="Priority" className="f28-cell-input" value={row.priority}
+                  onChange={(v) => updateRow(index, 'priority')(v)} />
+                <ListSelect listKey="action_status" label="Finding status" className="f28-cell-input" value={row.status}
+                  onChange={(v, counts) => onChange(rows.map((r, i) => (i === index ? { ...r, status: v, status_counts: counts } : r)))} />
               </td>
               <td>
                 <textarea

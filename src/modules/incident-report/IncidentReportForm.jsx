@@ -6,6 +6,7 @@ import NotificationsTable from './NotificationsTable';
 import SignOffSection from './SignOffSection';
 import './IncidentReportForm.css';
 import DateTimeField from '../../components/ui/DateTimeField';
+import ListSelect from '../../components/ui/ListSelect';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -182,6 +183,18 @@ export default function IncidentReportForm() {
         <div className="f26-box">
           <span className="f26-label">Person or equipment ID</span>
           <input className="f26-input" value={form.person_equipment_id} onChange={update('person_equipment_id')} />
+        </div>
+      </div>
+      <div className="f26-grid f26-grid-2">
+        <div className="f26-box">
+          <span className="f26-label">Classification</span>
+          <ListSelect listKey="incident_classification" label="Classification" className="f26-input" value={form.classification}
+            onChange={(v, counts) => setForm((f) => ({ ...f, classification: v, classification_counts: counts }))} />
+        </div>
+        <div className="f26-box">
+          <span className="f26-label">Status</span>
+          <ListSelect listKey="action_status" label="Status" className="f26-input" value={form.status}
+            onChange={(v, counts) => setForm((f) => ({ ...f, status: v, status_counts: counts }))} />
         </div>
       </div>
 

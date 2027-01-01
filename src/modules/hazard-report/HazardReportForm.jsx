@@ -7,6 +7,7 @@ import SignOffSection from './SignOffSection';
 import './HazardReportForm.css';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import DateTimeField from '../../components/ui/DateTimeField';
+import useHazardStatuses from '../../lib/useHazardStatuses';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -48,14 +49,8 @@ const EMPTY = {
   closeout_date: '',
 };
 
-const STATUS_OPTIONS = [
-  { value: 'open', label: 'Open' },
-  { value: 'escalated', label: 'Escalated' },
-  { value: 'awaiting', label: 'Awaiting verification' },
-  { value: 'closed', label: 'Closed' },
-];
-
 export default function HazardReportForm() {
+  const { options: STATUS_OPTIONS } = useHazardStatuses();
   const toast = useToast();
   const [form, setForm] = useState(EMPTY);
   const [actions, setActions] = useState([EMPTY_ROW(1), EMPTY_ROW(2)]);

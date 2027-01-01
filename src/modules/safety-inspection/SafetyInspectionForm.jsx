@@ -8,6 +8,7 @@ import './SafetyInspectionForm.css';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import InspectionTypeTime, { timeNow } from './InspectionTypeTime';
 import DateTimeField from '../../components/ui/DateTimeField';
+import NameTags from '../../components/ui/NameTags';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -186,7 +187,8 @@ export default function SafetyInspectionForm() {
         </div>
         <div className="f28-box">
           <span className="f28-label">Team or subcontractor</span>
-          <input className="f28-input" value={form.team_subcontractor} onChange={update('team_subcontractor')} />
+          <NameTags label="Team or subcontractor" value={form.team_subcontractor}
+            onChange={(v) => setForm((f) => ({ ...f, team_subcontractor: v }))} />
         </div>
         <div className="f28-box">
           <span className="f28-label">Inspection checklist ref.</span>
@@ -287,7 +289,7 @@ export default function SafetyInspectionForm() {
         captions={captions}
         onCaption={(url, text) => setCaptions((c) => ({ ...c, [url]: text }))}
         groups={[
-          { title: 'General photos', urls: closedEvidence, onAddFiles: handleAddClosedEvidence, onRemove: (url) => setClosedEvidence((u) => u.filter((x) => x !== url)) },
+          { title: 'Closed items evidence', urls: closedEvidence, onAddFiles: handleAddClosedEvidence, onRemove: (url) => setClosedEvidence((u) => u.filter((x) => x !== url)) },
           ...findings
             .filter((f) => f.evidence_urls?.length)
             .map((f) => ({ title: `Finding ${f.row_no}`, urls: f.evidence_urls, onRemove: (url) => setFindings((rows) => rows.map((r) => ({ ...r, evidence_urls: (r.evidence_urls || []).filter((x) => x !== url) }))) })),

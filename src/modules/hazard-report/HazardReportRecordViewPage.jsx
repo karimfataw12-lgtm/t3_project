@@ -16,20 +16,7 @@ import './HazardReportPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import DateTimeField from '../../components/ui/DateTimeField';
-
-const STATUS_LABELS = {
-  open: 'Open',
-  escalated: 'Escalated',
-  awaiting: 'Awaiting verification',
-  closed: 'Closed',
-};
-
-const STATUS_OPTIONS = [
-  { value: 'open', label: 'Open' },
-  { value: 'escalated', label: 'Escalated' },
-  { value: 'awaiting', label: 'Awaiting verification' },
-  { value: 'closed', label: 'Closed' },
-];
+import useHazardStatuses from '../../lib/useHazardStatuses';
 
 const EMPTY_ACTION = (row_no) => ({
   row_no,
@@ -40,6 +27,7 @@ const EMPTY_ACTION = (row_no) => ({
 });
 
 export default function HazardReportRecordViewPage() {
+  const { options: STATUS_OPTIONS, labels: STATUS_LABELS } = useHazardStatuses();
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
