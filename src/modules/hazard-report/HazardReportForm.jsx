@@ -8,6 +8,8 @@ import './HazardReportForm.css';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import DateTimeField from '../../components/ui/DateTimeField';
 import useHazardStatuses from '../../lib/useHazardStatuses';
+import { useNavigate } from 'react-router-dom';
+import RaisePrompt from '../capa/RaisePrompt';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -71,6 +73,8 @@ export default function HazardReportForm() {
   }
 
   const [captions, setCaptions] = useState({});
+  const navigate = useNavigate();
+  const [saved, setSaved] = useState(null); // the report just saved, for the CAPA prompt
 
   async function handleSave() {
     setSaving(true);
@@ -112,6 +116,7 @@ export default function HazardReportForm() {
         p_actions: filled,
       });
       if (saveError) throw saveError;
+      setSaved(report);
 
       toast.success('Report saved', `Saved as T3-F25-${report.record_no}.`);
       setForm(EMPTY);
@@ -300,6 +305,13 @@ export default function HazardReportForm() {
             onRemove: (url) => setClosureEvidence((u) => u.filter((x) => x !== url)) },
         ]}
       />
+
+      {saved && (
+        <RaisePrompt title={`Report T3-F25-${saved.record_no} saved`} question="Raise a CAPA for it now?"
+          onNo={() => setSaved(null)}
+          onYes={() => navigate('/capa/new', { state: { source_type: 'hazard', source_id: saved.id,
+            source_ref: `T3-F25-${saved.record_no}`, issue: saved.what_happened || '' } })} />
+      )}
 
       <div className="f25-form-actions no-print">
         <button className="f25-btn f25-btn-primary" onClick={handleSave} disabled={saving}>

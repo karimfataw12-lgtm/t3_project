@@ -8,6 +8,8 @@ import './IncidentReportForm.css';
 import DateTimeField from '../../components/ui/DateTimeField';
 import ListSelect from '../../components/ui/ListSelect';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
+import { useNavigate } from 'react-router-dom';
+import RaisePrompt from '../capa/RaisePrompt';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -73,6 +75,8 @@ export default function IncidentReportForm() {
 
   const [photos, setPhotos] = useState([]);
   const [captions, setCaptions] = useState({});
+  const navigate = useNavigate();
+  const [saved, setSaved] = useState(null); // the report just saved, for the CAPA prompt
 
   async function addPhotos(files) {
     try {
@@ -107,7 +111,7 @@ export default function IncidentReportForm() {
             n.method_reference);
 
       // one call: the record and its rows save together or not at all
-      const { error: saveError } = await supabase.rpc('save_with_rows', {
+      const { data: record, error: saveError } = await supabase.rpc('save_with_rows', {
         p_form: 'incident_report',
         p_id: null,
         p_record: {
@@ -126,6 +130,7 @@ export default function IncidentReportForm() {
         p_rows: filled,
       });
       if (saveError) throw saveError;
+      setSaved(record);
 
       toast.success('Incident report saved', 'The confidential incident report has been saved.');
       setForm(EMPTY);
@@ -322,6 +327,13 @@ export default function IncidentReportForm() {
         groups={[{ title: 'Photos and evidence', urls: photos, onAddFiles: addPhotos,
           onRemove: (url) => setPhotos((list) => list.filter((x) => x !== url)) }]}
       />
+
+      {saved && (
+        <RaisePrompt title={`Report T3-F26-${saved.record_no} saved`} question="Raise a CAPA for it now?"
+          onNo={() => setSaved(null)}
+          onYes={() => navigate('/capa/new', { state: { source_type: 'incident', source_id: saved.id,
+            source_ref: `T3-F26-${saved.record_no}`, issue: saved.factual_description || '' } })} />
+      )}
 
       <div className="f26-form-actions no-print">
         <button className="f26-btn f26-btn-primary" onClick={handleSave} disabled={saving}>

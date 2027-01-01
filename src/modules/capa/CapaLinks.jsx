@@ -40,11 +40,11 @@ export default function CapaLinks({ type, id, items }) {
           </table>
         </div>
       ) : <p>No actions raised yet.</p>}
-      <div className="capa-filters">
+      <div className="capa-row">
         {items.map((item) => (
-          <button type="button" className="capa-btn" key={item.ref}
+          <button type="button" key={item.ref}
             onClick={() => navigate('/capa/new', { state: { source_type: type, source_id: id, source_ref: item.ref, issue: item.issue || '' } })}>
-            {item.label}
+            + CAPA
           </button>
         ))}
       </div>
