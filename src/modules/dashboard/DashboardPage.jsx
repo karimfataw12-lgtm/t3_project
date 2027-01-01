@@ -4,6 +4,7 @@ import { supabase } from '../../lib/supabase';
 import { computeSummary } from '../../lib/manhourApi';
 import { fetchStoreItemsWithVariants, itemStatus, itemTotal } from '../../lib/storeApi';
 import './DashboardPage.css';
+import SafetyTriangle from './SafetyTriangle';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -284,6 +285,8 @@ export default function DashboardPage() {
           )}
         </div>
       </div>
+
+      <SafetyTriangle />
 
       {/* Low stock list */}
       <div className="dash-lowstock">

@@ -3,6 +3,8 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import {
   deleteSignatureByUrl,
+  uploadEvidence,
+  deleteEvidenceByUrl,
   uploadSignature,
 } from '../../lib/storage';
 import ConfirmModal from '../../components/ui/ConfirmModal';
@@ -13,6 +15,7 @@ import './IncidentReportPrint.css';
 import StoredImg from '../../components/ui/StoredImg';
 import DateTimeField from '../../components/ui/DateTimeField';
 import ListSelect from '../../components/ui/ListSelect';
+import PhotoAttachments from '../../components/ui/PhotoAttachments';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -37,6 +40,17 @@ export default function IncidentReportRecordViewPage() {
 
   // edit mode
   const [editing, setEditing] = useState(false);
+  const [editPhotos, setEditPhotos] = useState([]);
+  const [editCaptions, setEditCaptions] = useState({});
+
+  async function addPhotos(files) {
+    try {
+      const urls = await Promise.all(files.map((file) => uploadEvidence(file)));
+      setEditPhotos((list) => [...list, ...urls]);
+    } catch (err) {
+      toast.error('Upload failed', err.message);
+    }
+  }
   const [editForm, setEditForm] = useState(null);
   const [editNotifications, setEditNotifications] = useState([]);
   const [editSignatureFiles, setEditSignatureFiles] = useState({});
@@ -95,6 +109,7 @@ export default function IncidentReportRecordViewPage() {
       if (delError) throw delError;
 
       await Promise.all(sigUrls.map((u) => deleteSignatureByUrl(u)));
+      await Promise.all((report.attachments || []).map((u) => deleteEvidenceByUrl(u)));
 
       toast.success('Record deleted', 'The incident report, notifications, and signatures were removed.');
       navigate('/incident-report/records');
@@ -153,6 +168,8 @@ export default function IncidentReportRecordViewPage() {
     );
 
     setEditSignatureFiles({});
+    setEditPhotos(report.attachments || []);
+    setEditCaptions(report.photo_captions || {});
     setEditing(true);
   }
 
@@ -221,6 +238,8 @@ export default function IncidentReportRecordViewPage() {
 
       const payload = {
         ...editForm,
+        attachments: editPhotos,
+        photo_captions: editCaptions,
         date: editForm.date || null,
         due_date: editForm.due_date || null,
         reported_by_date: editForm.reported_by_date || null,
@@ -732,6 +751,18 @@ export default function IncidentReportRecordViewPage() {
           </div>
         </footer>
       </div>
+
+      <PhotoAttachments
+        captions={editing ? editCaptions : report.photo_captions || {}}
+        onCaption={editing ? (url, text) => setEditCaptions((c) => ({ ...c, [url]: text })) : undefined}
+        groups={[{
+          title: 'Photos and evidence',
+          urls: editing ? editPhotos : report.attachments || [],
+          onAddFiles: editing ? addPhotos : undefined,
+          onRemove: editing ? (url) => setEditPhotos((list) => list.filter((x) => x !== url)) : undefined,
+        }]}
+      />
+
 
       <ConfirmModal
         open={confirmOpen}

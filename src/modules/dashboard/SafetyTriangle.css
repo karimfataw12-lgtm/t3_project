@@ -1,0 +1,42 @@
+.tri { background: #fff; border: 1px solid #dde4ea; border-radius: 10px; padding: 16px; margin: 12px 0; transition: box-shadow 0.2s ease; }
+.tri:hover { box-shadow: 0 8px 22px rgba(15, 42, 61, 0.14); }
+.tri-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+.tri-head h2 { margin: 0; font-size: 16px; color: #0f2a3d; }
+.tri-head button { border: 1px solid #cbd5dd; background: #fff; color: #0f2a3d; padding: 5px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.tri-head button.on { background: #0f2a3d; border-color: #0f2a3d; color: #fff; }
+.tri ul { list-style: none; margin: 0 auto; padding: 0; max-width: 720px; }
+.tri li { display: grid; grid-template-columns: 1fr 190px; align-items: center; gap: 14px; margin-bottom: 3px; font-size: 13px; color: #0f2a3d; }
+.tri-shape { display: flex; justify-content: center; }
+.tri-level { height: 36px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700;
+  clip-path: polygon(var(--top) 0, calc(100% - var(--top)) 0, 100% 100%, 0 100%); }
+.tri-0 { width: 16%; min-width: 34px; background: #071a29; --top: 32%; }
+.tri-1 { width: 32%; min-width: 40px; background: #0f2a3d; --top: 25.0%; }
+.tri-2 { width: 49%; min-width: 46px; background: #1c4460; --top: 17.3%; }
+.tri-3 { width: 66%; min-width: 52px; background: #2f607f; --top: 12.9%; }
+.tri-4 { width: 83%; min-width: 58px; background: #a87d0c; --top: 10.2%; }
+.tri-5 { width: 100%; min-width: 64px; background: #5b7488; --top: 8.5%; }
+@media (max-width: 600px) { .tri li { grid-template-columns: 1fr 110px; gap: 8px; font-size: 11px; } }
+
+/* severity colours: dark red (worst) to green */
+.tri-0 { background: #7f0000; }                  /* Fatality */
+.tri-1 { background: #d32f2f; }                  /* Lost-time injury */
+.tri-2 { background: #ef6c00; color: #111; }     /* Medical treatment */
+.tri-3 { background: #fbc02d; color: #111; }     /* First aid */
+.tri-4 { background: #1976d2; }                  /* Near miss */
+.tri-5 { background: #2e7d32; }                  /* Unsafe conditions and hazards */
+
+/* matching colour key beside each name */
+.tri li > span::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 8px;
+  border-radius: 3px;
+}
+.tri li:nth-child(1) > span::before { background: #7f0000; }
+.tri li:nth-child(2) > span::before { background: #d32f2f; }
+.tri li:nth-child(3) > span::before { background: #ef6c00; }
+.tri li:nth-child(4) > span::before { background: #fbc02d; }
+.tri li:nth-child(5) > span::before { background: #1976d2; }
+.tri li:nth-child(6) > span::before { background: #2e7d32; }

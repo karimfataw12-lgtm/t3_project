@@ -12,7 +12,7 @@ const LISTS = [
   { key: 'inspection_type', name: 'Inspection types' },
   { key: 'finding_priority', name: 'Finding priorities', counts: [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
   { key: 'incident_classification', name: 'Incident classifications', counts: [
-    ['fatality', 'Fatality'], ['lti', 'LTI'], ['mti', 'MTI'], ['first_aid', 'First aid'], ['other', 'Not an injury']] },
+    ['fatality', 'Fatality'], ['lti', 'LTI'], ['mti', 'MTI'], ['first_aid', 'First aid'], ['near_miss', 'Near miss'], ['conditions', 'Unsafe acts and conditions']] },
   { key: 'hazard_status', name: 'Hazard report statuses (reword only)', fixed: true },
   { key: 'action_status', name: 'Finding and incident statuses', counts: [
     ['open', 'Open'], ['progress', 'In progress'], ['closed', 'Closed']] },

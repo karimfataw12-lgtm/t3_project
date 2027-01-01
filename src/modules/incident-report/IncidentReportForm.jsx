@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { uploadSignature } from '../../lib/storage';
+import { uploadSignature, uploadEvidence } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
 import NotificationsTable from './NotificationsTable';
 import SignOffSection from './SignOffSection';
 import './IncidentReportForm.css';
 import DateTimeField from '../../components/ui/DateTimeField';
 import ListSelect from '../../components/ui/ListSelect';
+import PhotoAttachments from '../../components/ui/PhotoAttachments';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -70,6 +71,18 @@ export default function IncidentReportForm() {
     };
   }
 
+  const [photos, setPhotos] = useState([]);
+  const [captions, setCaptions] = useState({});
+
+  async function addPhotos(files) {
+    try {
+      const urls = await Promise.all(files.map((file) => uploadEvidence(file)));
+      setPhotos((list) => [...list, ...urls]);
+    } catch (err) {
+      toast.error('Upload failed', err.message);
+    }
+  }
+
   async function handleSave() {
     setSaving(true);
     try {
@@ -98,6 +111,8 @@ export default function IncidentReportForm() {
         p_form: 'incident_report',
         p_id: null,
         p_record: {
+          attachments: photos,
+          photo_captions: captions,
           ...form,
           date: form.date || null,
           due_date: form.due_date || null,
@@ -114,6 +129,8 @@ export default function IncidentReportForm() {
 
       toast.success('Incident report saved', 'The confidential incident report has been saved.');
       setForm(EMPTY);
+      setPhotos([]);
+      setCaptions({});
       setNotifications([EMPTY_NOTIF(1), EMPTY_NOTIF(2), EMPTY_NOTIF(3), EMPTY_NOTIF(4)]);
       setSignatureFiles({});
     } catch (err) {
@@ -298,6 +315,13 @@ export default function IncidentReportForm() {
           of
         </div>
       </footer>
+
+      <PhotoAttachments
+        captions={captions}
+        onCaption={(url, text) => setCaptions((c) => ({ ...c, [url]: text }))}
+        groups={[{ title: 'Photos and evidence', urls: photos, onAddFiles: addPhotos,
+          onRemove: (url) => setPhotos((list) => list.filter((x) => x !== url)) }]}
+      />
 
       <div className="f26-form-actions no-print">
         <button className="f26-btn f26-btn-primary" onClick={handleSave} disabled={saving}>
