@@ -9,6 +9,8 @@ import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import InspectionTypeTime, { timeNow } from './InspectionTypeTime';
 import DateTimeField from '../../components/ui/DateTimeField';
 import NameTags from '../../components/ui/NameTags';
+import { useNavigate } from 'react-router-dom';
+import RaisePrompt from '../capa/RaisePrompt';
 
 const EMPTY_ROW = (row_no) => ({
   row_no,
@@ -69,6 +71,9 @@ export default function SafetyInspectionForm() {
 
   const [captions, setCaptions] = useState({});
 
+  const navigate = useNavigate();
+  const [raiseFor, setRaiseFor] = useState(null);
+
   async function handleSave() {
     setSaving(true);
     try {
@@ -95,7 +100,7 @@ export default function SafetyInspectionForm() {
             (r.evidence_urls && r.evidence_urls.length));
 
       // one call: the record and its rows save together or not at all
-      const { error: saveError } = await supabase.rpc('save_with_rows', {
+      const { data: saved, error: saveError } = await supabase.rpc('save_with_rows', {
         p_form: 'safety_inspection',
         p_id: null,
         p_record: {
@@ -120,6 +125,8 @@ export default function SafetyInspectionForm() {
       setSignatureFiles({});
       setClosedEvidence([]);
       setCaptions({});
+      // the saved record has a CAPA link under each finding
+      if (filled.some((r) => r.location_finding)) setRaiseFor(saved.id);
     } catch (err) {
       toast.error('Save failed', err.message || 'Please try again.');
     } finally {
@@ -296,8 +303,12 @@ export default function SafetyInspectionForm() {
         ]}
       />
 
+      {raiseFor && (
+        <RaisePrompt onNo={() => setRaiseFor(null)} onYes={() => navigate(`/safety-inspection/records/${raiseFor}`)} />
+      )}
+
       <div className="f28-form-actions no-print">
-        <button className="f28-btn f28-btn-primary" onClick={handleSave} disabled={saving}>
+        <button className="f28-btn f28-btn-primary" onClick={() => handleSave()} disabled={saving}>
           {saving ? 'Saving…' : 'Save record'}
         </button>
       </div>

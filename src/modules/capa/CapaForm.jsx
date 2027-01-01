@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { uploadEvidence } from '../../lib/storage';
 import useToast from '../../components/ui/useToast';
@@ -9,6 +9,8 @@ import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import { SOURCES } from './sources';
 import { TABS } from './tabs';
 import './Capa.css';
+import ConfirmModal from '../../components/ui/ConfirmModal';
+import deleteCapa from './deleteCapa';
 
 const EMPTY = { source_type: 'manual', source_id: null, source_ref: '', issue: '', root_cause: '', capa_type: '', capa_type_counts: '',
   action: '', owner: '', due_date: '', priority: '', priority_counts: '', status: '', status_counts: 'open',
@@ -22,10 +24,24 @@ export default function CapaPage() {
 function CapaForm({ id }) {
   const toast = useToast();
   const navigate = useNavigate();
-  const [form, setForm] = useState(EMPTY);
+  const { state } = useLocation(); // filled in when raised from a record
+  const [form, setForm] = useState(() => ({ ...EMPTY, ...(id ? null : state) }));
   const [choices, setChoices] = useState([]);
   const [loading, setLoading] = useState(Boolean(id));
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  async function remove() {
+    try {
+      await deleteCapa(id);
+      toast.success('Action deleted', `CAPA-${form.record_no}`);
+      navigate('/capa');
+    } catch (err) {
+      toast.error('Delete failed', err.message);
+      setConfirming(false);
+    }
+  }
+
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
 
   useEffect(() => {
@@ -55,7 +71,6 @@ function CapaForm({ id }) {
     e.preventDefault();
     if (!form.issue.trim()) return toast.error('Describe the issue', 'It is required.');
     const closed = form.status_counts === 'closed';
-    if (closed && !form.action_taken.trim()) return toast.error('Action taken is needed', 'Add it before closing.');
     setSaving(true);
     const { id: _id, record_no, created_at, ...row } = form;
     row.due_date = row.due_date || null;
@@ -116,14 +131,16 @@ function CapaForm({ id }) {
           {text('Due date', 'due_date', { type: 'date' })}
           {list('Status', 'status', 'action_status')}
           {text('Verified by', 'verified_by')}
-          {area('Action taken', 'action_taken')}
         </div>
         <PhotoAttachments captions={form.photo_captions}
           onCaption={(url, value) => setForm((f) => ({ ...f, photo_captions: { ...f.photo_captions, [url]: value } }))}
           groups={[{ title: 'Evidence', urls: form.attachments, onAddFiles: addPhotos,
             onRemove: (url) => setForm((f) => ({ ...f, attachments: f.attachments.filter((u) => u !== url) })) }]} />
         <button type="submit" className="capa-btn no-print" disabled={saving}>{saving ? 'Saving…' : 'Save action'}</button>
+        {id && <button type="button" className="capa-btn capa-btn-danger no-print" onClick={() => setConfirming(true)}>Delete</button>}
       </form>
+      <ConfirmModal open={confirming} title="Delete this action?" message="Its evidence photos are removed too. This cannot be undone."
+        confirmLabel="Delete" onConfirm={remove} onCancel={() => setConfirming(false)} />
     </div>
   );
 }

@@ -19,6 +19,8 @@ import InspectionTypeTime from './InspectionTypeTime';
 import DateTimeField from '../../components/ui/DateTimeField';
 import ListSelect from '../../components/ui/ListSelect';
 import NameTags from '../../components/ui/NameTags';
+import CapaLinks from '../capa/CapaLinks';
+import useCapaActions from '../capa/useCapaActions';
 
 const EMPTY_FINDING = (row_no) => ({
   row_no,
@@ -37,6 +39,8 @@ export default function SafetyInspectionRecordViewPage() {
 
   const [inspection, setInspection] = useState(null);
   const [findings, setFindings] = useState([]);
+  const capa = useCapaActions('finding', id);
+  const findingRef = (row) => `T3-F28-${inspection.record_no} – Finding ${row.row_no}`;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -604,7 +608,20 @@ export default function SafetyInspectionRecordViewPage() {
                   findings.map((row) => (
                     <tr key={row.id}>
                       <td className="f28-col-no">{row.row_no}</td>
-                      <td className="f28v-cell f28v-cell-multiline">{row.location_finding || ''}</td>
+                      <td className="f28v-cell f28v-cell-multiline">
+                        {row.location_finding || ''}
+                        <div className="no-print capa-row">
+                          {capa.filter((a) => a.source_ref === findingRef(row)).map((a) => (
+                            <Link key={a.id} to={`/capa/${a.id}`}>CAPA-{a.record_no} · {a.status || 'Open'}</Link>
+                          ))}
+                          {!capa.some((a) => a.source_ref === findingRef(row)) && (
+                            <button type="button" onClick={() => navigate('/capa/new', { state: { source_type: 'finding',
+                              source_id: inspection.id, source_ref: findingRef(row), issue: row.location_finding || '' } })}>
+                              + CAPA
+                            </button>
+                          )}
+                        </div>
+                      </td>
                       <td className="f28v-cell">{row.priority || ''}{row.status ? <div>{row.status}</div> : null}</td>
                       <td className="f28v-cell f28v-cell-multiline">{row.immediate_action || ''}</td>
                       <td className="f28v-cell f28v-cell-multiline">{row.owner_due_date || ''}</td>
@@ -780,6 +797,11 @@ export default function SafetyInspectionRecordViewPage() {
             .map((f) => ({ title: `Finding ${f.row_no}`, urls: f.evidence_urls, onRemove: editing ? (url) => setEditFindings((rows) => rows.map((r) => ({ ...r, evidence_urls: (r.evidence_urls || []).filter((x) => x !== url) }))) : undefined })),
         ]}
       />
+
+      {!editing && (
+        <CapaLinks type="finding" id={inspection.id}
+          items={[]} />
+      )}
 
 
       <ConfirmModal

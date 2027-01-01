@@ -11,3 +11,18 @@
 .capa th { background: #f1f4f6; }
 .capa td.late { color: #b42318; font-weight: 600; }
 @media (max-width: 700px) { .capa-grid { grid-template-columns: 1fr; } }
+.capa-links { margin: 14px 0; padding: 12px 14px; border: 1px solid #dde4ea; border-radius: 8px; background: #fff; }
+.capa-links h3 { margin: 0 0 8px; font-size: 15px; color: #0f2a3d; }
+.capa-links ul { margin: 0 0 10px; padding-left: 18px; font-size: 13px; }
+.capa-links .capa-filters { margin-bottom: 0; }
+@media print { .capa-links { display: none; } }
+.capa-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 12px; }
+.capa-row button { min-height: 0 !important; padding: 0; border: 0; background: none; color: #1463c4; font: inherit; cursor: pointer; text-decoration: underline; }
+.capa-row a { color: #0f2a3d; font-weight: 600; }
+.capa-filters:empty { display: none; }
+.capa-prompt { position: fixed; right: 16px; bottom: 16px; z-index: 900; display: flex; flex-direction: column; gap: 8px; width: min(320px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 16px; border: 1px solid #dde4ea; border-left: 4px solid #d4a017; border-radius: 10px; background: #fff; color: #0f2a3d; font-size: 13px; box-shadow: 0 10px 30px rgba(15, 42, 61, 0.22); }
+.capa-prompt div { display: flex; gap: 8px; }
+.capa-prompt .capa-btn { padding: 8px 14px; }
+.capa-btn-light { background: #fff; color: #0f2a3d; border: 1px solid #cbd5dd; }
+.capa-delete { border: 0; background: none; color: #b42318; font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
+.capa-btn-danger { background: #fff; color: #b42318; border: 1px solid #b42318; margin-left: 8px; }

@@ -16,6 +16,7 @@ import StoredImg from '../../components/ui/StoredImg';
 import DateTimeField from '../../components/ui/DateTimeField';
 import ListSelect from '../../components/ui/ListSelect';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
+import CapaLinks from '../capa/CapaLinks';
 
 const EMPTY_NOTIF = (row_no) => ({
   row_no,
@@ -762,6 +763,11 @@ export default function IncidentReportRecordViewPage() {
           onRemove: editing ? (url) => setEditPhotos((list) => list.filter((x) => x !== url)) : undefined,
         }]}
       />
+
+      {!editing && (
+        <CapaLinks type="incident" id={report.id}
+          items={[{ ref: `T3-F26-${report.record_no}`, issue: report.factual_description, label: 'Raise CAPA' }]} />
+      )}
 
 
       <ConfirmModal

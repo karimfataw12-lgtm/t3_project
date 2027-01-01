@@ -17,6 +17,7 @@ import StoredImg from '../../components/ui/StoredImg';
 import PhotoAttachments from '../../components/ui/PhotoAttachments';
 import DateTimeField from '../../components/ui/DateTimeField';
 import useHazardStatuses from '../../lib/useHazardStatuses';
+import CapaLinks from '../capa/CapaLinks';
 
 const EMPTY_ACTION = (row_no) => ({
   row_no,
@@ -900,6 +901,11 @@ export default function HazardReportRecordViewPage() {
           },
         ]}
       />
+
+      {!editing && (
+        <CapaLinks type="hazard" id={report.id}
+          items={[{ ref: `T3-F25-${report.record_no}`, issue: report.what_happened, label: 'Raise CAPA' }]} />
+      )}
 
 
       <ConfirmModal

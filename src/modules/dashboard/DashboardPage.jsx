@@ -5,6 +5,7 @@ import { computeSummary } from '../../lib/manhourApi';
 import { fetchStoreItemsWithVariants, itemStatus, itemTotal } from '../../lib/storeApi';
 import './DashboardPage.css';
 import SafetyTriangle from './SafetyTriangle';
+import CapaCards from '../capa/CapaCards';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -231,6 +232,7 @@ export default function DashboardPage() {
           <span className="dash-card-title">PPE issues</span>
           <span className="dash-card-value">{ppeCount}</span>
         </Link>
+        <CapaCards />
       </div>
 
       {/* Charts row */}
