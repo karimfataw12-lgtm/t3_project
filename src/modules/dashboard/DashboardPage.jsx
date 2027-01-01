@@ -6,6 +6,7 @@ import { fetchStoreItemsWithVariants, itemStatus, itemTotal } from '../../lib/st
 import './DashboardPage.css';
 import SafetyTriangle from './SafetyTriangle';
 import CapaCards from '../capa/CapaCards';
+import CapaClosureChart from '../capa/CapaClosureChart';
 
 const STATUS_LABELS = {
   open: 'Open',
@@ -286,6 +287,8 @@ export default function DashboardPage() {
             </div>
           )}
         </div>
+
+        <CapaClosureChart />
       </div>
 
       <SafetyTriangle />
