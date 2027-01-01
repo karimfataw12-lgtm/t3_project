@@ -1,0 +1,13 @@
+.capa h1 { font-size: 20px; color: #0f2a3d; }
+.capa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.capa-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #0f2a3d; min-width: 0; }
+.capa-grid .wide { grid-column: 1 / -1; }
+.capa input:not([type="file"]):not([type="checkbox"]), .capa select, .capa-grid textarea { font: inherit; font-weight: 400; padding: 8px 10px; border: 1px solid #cbd5dd; border-radius: 8px; background: #fff; box-sizing: border-box; min-width: 0; }
+.capa-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.capa-btn { padding: 10px 22px; border: 0; border-radius: 8px; background: #0f2a3d; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.capa-scroll { overflow-x: auto; }
+.app-content .capa table { display: table; width: 100%; border-collapse: collapse; white-space: normal; background: #fff; font-size: 13px; }
+.capa th, .capa td { border: 1px solid #dde4ea; padding: 8px; text-align: left; vertical-align: top; }
+.capa th { background: #f1f4f6; }
+.capa td.late { color: #b42318; font-weight: 600; }
+@media (max-width: 700px) { .capa-grid { grid-template-columns: 1fr; } }

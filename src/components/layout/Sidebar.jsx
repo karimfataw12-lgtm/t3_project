@@ -11,6 +11,7 @@ const links = [
   { to: '/safety-inspection', label: 'Safety inspection', short: 'F28' },
   
   { to: '/risk-management', label: 'Risk management', short: 'RM' },
+  { to: '/capa', label: 'CAPA tracker', short: 'CA' },
   { to: '/worker-register', label: 'Worker register', short: 'WR' },
   { to: '/manhours', label: 'Man-hours', short: 'MH' },
 
@@ -40,7 +41,7 @@ export default function Sidebar({ collapsed, drawerOpen, onCloseDrawer }) {
           <NavLink
             key={link.to}
             to={link.to}
-            end={!['/store', '/toolbox-talk', '/risk-management', '/settings'].includes(link.to)}
+            end={!['/store', '/toolbox-talk', '/risk-management', '/settings', '/capa'].includes(link.to)}
             className={({ isActive }) =>
               `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
             }

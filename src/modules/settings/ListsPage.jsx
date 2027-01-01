@@ -10,6 +10,7 @@ import '../risk-management/RiskRecordsPage.css';
 // "counts" lists what an entry means to the report, whatever you name it
 const LISTS = [
   { key: 'inspection_type', name: 'Inspection types' },
+  { key: 'capa_type', name: 'CAPA types', counts: [['corrective', 'Corrective'], ['preventive', 'Preventive']] },
   { key: 'finding_priority', name: 'Finding priorities', counts: [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
   { key: 'incident_classification', name: 'Incident classifications', counts: [
     ['fatality', 'Fatality'], ['lti', 'LTI'], ['mti', 'MTI'], ['first_aid', 'First aid'], ['near_miss', 'Near miss'], ['conditions', 'Unsafe acts and conditions']] },

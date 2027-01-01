@@ -1,4 +1,4 @@
-import { createContext, useCallback, useRef, useState } from 'react';
+import { createContext, useCallback, useMemo, useRef, useState } from 'react';
 import './Toast.css';
 
 export const ToastContext = createContext(null);
@@ -30,11 +30,12 @@ export default function ToastProvider({ children }) {
     [removeToast]
   );
 
-  const api = {
+  // same object on every render, so effects that use it don't run again
+  const api = useMemo(() => ({
     success: (title, message) => pushToast({ type: 'success', title, message }),
     error: (title, message) => pushToast({ type: 'error', title, message }),
     info: (title, message) => pushToast({ type: 'info', title, message }),
-  };
+  }), [pushToast]);
 
   return (
     <ToastContext.Provider value={api}>

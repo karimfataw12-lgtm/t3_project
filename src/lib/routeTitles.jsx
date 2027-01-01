@@ -1,5 +1,6 @@
 const TITLES = [
   { prefix: '/dashboard', title: 'Dashboard' },
+  { prefix: '/capa', title: 'CAPA tracker' },
   { prefix: '/settings', title: 'Settings' },
   { prefix: '/risk-management', title: 'Risk management' },
   { prefix: '/toolbox-talk', title: 'Toolbox Talk and Attendance' },
