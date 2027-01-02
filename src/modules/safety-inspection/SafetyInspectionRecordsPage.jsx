@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import useSummary from '../../components/ui/useSummary';
 import ModuleTabs from '../../components/ui/ModuleTabs';
 import './SafetyInspectionRecordsPage.css';
 
@@ -20,12 +21,41 @@ function overall(findings = []) {
   return `${started ? 'In progress' : 'Open'} (${closed} of ${findings.length} closed)`;
 }
 
+const COLORS = ['#0f2a3d', '#1976d2', '#d4a017', '#2e7d32', '#ef6c00', '#7b1fa2', '#5b7488', '#d32f2f'];
+// "Weekly / 09:30" -> "Weekly"; a time on its own has no type
+const typeOf = (r) => (r.inspection_type_time || '').replace(/(^| \/ )\d{2}:\d{2}$/, '') || 'Not stated';
+const findingsOf = (r) => r.safety_inspection_findings || [];
+const stageOf = (r) => {
+  const text = overall(findingsOf(r));
+  return text.startsWith('No') ? 'none' : text.startsWith('Closed') ? 'closed' : text.startsWith('In') ? 'progress' : 'open';
+};
+const unclosed = (r) => findingsOf(r).filter((x) => x.status_counts !== 'closed');
+
 export default function SafetyInspectionRecordsPage() {
   const [records, setRecords] = useState(cachedRecords || []);
   const [loading, setLoading] = useState(!cachedRecords);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const mountedRef = useRef(true);
+  const [high, setHigh] = useState(['High']);
+
+  // which wording counts as high priority comes from Settings
+  useEffect(() => {
+    supabase.from('option_lists').select('label').eq('list_key', 'finding_priority').eq('counts_as', 'high')
+      .then(({ data }) => { if (data?.length) setHigh(data.map((x) => x.label)); });
+  }, []);
+
+  const types = [...new Set(records.map(typeOf))].sort();
+  const { summary, shown, filtered } = useSummary(records, [
+    { key: 'all', label: 'Total inspections', test: () => true },
+    { key: 'unclosed', label: 'With open findings', test: (r) => unclosed(r).length > 0 },
+    { key: 'high', label: 'With open high priority', test: (r) => unclosed(r).some((x) => high.includes(x.priority)) },
+    { key: 'done', label: 'Fully closed', test: (r) => stageOf(r) === 'closed' },
+  ], [
+    { title: 'Inspection types', parts: types.map((name, i) => ({ key: `t-${name}`, label: name, color: COLORS[i % COLORS.length], test: (r) => typeOf(r) === name })) },
+    { title: 'Findings status', parts: [['open', 'Open', '#fbc02d'], ['progress', 'In progress', '#1976d2'], ['closed', 'Closed', '#2e7d32'], ['none', 'No findings', '#cbd5dd']]
+      .map(([key, label, color]) => ({ key: `s-${key}`, label, color, test: (r) => stageOf(r) === key })) },
+  ]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -36,7 +66,7 @@ export default function SafetyInspectionRecordsPage() {
 
       const { data, error: loadError } = await supabase
         .from('safety_inspections')
-        .select('id, record_no, date, work_area, inspection_type_time, created_at, safety_inspection_findings(status_counts)')
+        .select('id, record_no, date, work_area, inspection_type_time, created_at, safety_inspection_findings(status_counts, priority)')
         .order('created_at', { ascending: false });
 
       if (!mountedRef.current) return;
@@ -69,6 +99,8 @@ export default function SafetyInspectionRecordsPage() {
         {refreshing && <span className="f28-records-refreshing">Refreshing…</span>}
       </div>
 
+      {!loading && !error && summary}
+
       {loading ? (
         <div className="f28-records-skeleton" aria-hidden="true">
           <div className="f28-records-skeleton-row f28-records-skeleton-head" />
@@ -78,8 +110,8 @@ export default function SafetyInspectionRecordsPage() {
         </div>
       ) : error ? (
         <p className="f28-records-error">{error}</p>
-      ) : records.length === 0 ? (
-        <p className="f28-records-empty">No records yet.</p>
+      ) : shown.length === 0 ? (
+        <p className="f28-records-empty">{filtered ? 'No records match this selection.' : 'No records yet.'}</p>
       ) : (
         <table className="f28-records-table">
           <thead>
@@ -93,7 +125,7 @@ export default function SafetyInspectionRecordsPage() {
             </tr>
           </thead>
           <tbody>
-            {records.map((r) => (
+            {shown.map((r) => (
               <tr key={r.id}>
                 <td>{r.record_no ? `T3-F28-${r.record_no}` : '—'}</td>
                 <td>{r.date || '—'}</td>
