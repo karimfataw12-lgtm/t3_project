@@ -32,6 +32,7 @@ import ListsPage from '../modules/settings/ListsPage';
 import TargetsPage from '../modules/settings/TargetsPage';
 import CapaRegister from '../modules/capa/CapaRegister';
 import CapaPage from '../modules/capa/CapaForm';
+import ReportsPage from '../modules/reports/ReportsPage';
 import ProtectedRoute from '../modules/auth/ProtectedRoute';
 
 export const router = createBrowserRouter([
@@ -90,6 +91,7 @@ export const router = createBrowserRouter([
       { path: 'settings/lists', element: <ListsPage /> },
       { path: 'settings/targets', element: <TargetsPage /> },
 
+      { path: 'reports', element: <ReportsPage /> },
       { path: 'capa', element: <CapaRegister /> },
       { path: 'capa/:id', element: <CapaPage /> },
 

@@ -16,6 +16,7 @@ const links = [
   { to: '/manhours', label: 'Man-hours', short: 'MH' },
 
   { to: '/store', label: 'Store', short: 'ST' },
+  { to: '/reports', label: 'Weekly report', short: 'WR' },
   { to: '/settings', label: 'Settings', short: 'SE' },
 ];
 
