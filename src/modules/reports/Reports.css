@@ -27,3 +27,97 @@
   body:has(.wr) :is(.app-shell, .app-main, .app-content) { display: block !important; height: auto !important; overflow: visible !important; padding: 0 !important; }
   body:has(.wr) :is(.sidebar, .topbar, .app-footer) { display: none !important; }
 }
+.wr-picks { display: flex; flex-wrap: wrap; gap: 10px; }
+.wr-picks select { font: inherit; padding: 6px; max-width: 100%; }
+.wr-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wr-charts figure, .wr-photos figure { margin: 0; break-inside: avoid; min-width: 0; }
+.wr-charts figure { border: 1px solid #dde4ea; border-radius: 6px; padding: 8px; }
+.wr-charts figcaption { font-weight: 700; font-size: 11.5px; }
+.wr-charts svg { width: 100%; display: block; }
+.wr-charts text { font-size: 8px; fill: #556; }
+.wr-charts ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 4px 0 0; padding: 0; font-size: 10.5px; }
+.wr-charts li i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; }
+.wr-donut { display: flex; align-items: center; gap: 14px; }
+.wr-donut > div { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; }
+
+.wr-donut span { 
+  width: 58px; 
+  height: 58px; 
+  border-radius: 50%; 
+  background: #fff; 
+  display: grid; 
+  place-items: center; 
+  font-weight: 700; 
+}
+
+.wr-donut ul { 
+  flex-direction: column; 
+  gap: 4px; 
+}
+
+.wr-photos { 
+  display: grid; 
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 10px; 
+}
+
+.wr-photos img { 
+  width: 100%; 
+  aspect-ratio: 4 / 3; 
+  object-fit: cover; 
+}
+
+.wr-pick { 
+  display: flex; 
+  flex-wrap: wrap; 
+  gap: 8px; 
+  margin-bottom: 10px; 
+}
+
+.wr-pick img { 
+  width: 80px; 
+  height: 60px; 
+  object-fit: cover; 
+  vertical-align: middle; 
+}
+
+.wr-link { 
+  color: #1463c4; 
+  text-decoration: underline; 
+  cursor: pointer; 
+}
+
+.wr-approval { 
+  break-inside: avoid; 
+}
+
+.wr-approval th { 
+  width: 120px; 
+}
+
+.wr-approval input { 
+  font: inherit; 
+  width: 100%; 
+  border: 1px dashed #b9c4cd; 
+}
+
+@media (max-width: 700px) {
+   .wr-charts { grid-template-columns: 1fr; } 
+   .wr-photos { grid-template-columns: 1fr 1fr; } 
+  }
+
+
+/* signature prints plain: no rounded box or dashed outline */
+@media print {
+  .wr-approval td * {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    background: transparent !important;
+  }
+
+  .wr-approval input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}

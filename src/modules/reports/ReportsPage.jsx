@@ -3,9 +3,12 @@ import { supabase } from '../../lib/supabase';
 import useToast from '../../components/ui/useToast';
 import logo from '../risk-management/logo.png';
 import { addDays, buildReport, iso, mondayOf, nice } from './reportData';
+import { buildCharts } from './charts';
+import MoreSections from './MoreSections';
 import './Reports.css';
 
-const SECTIONS = [['summary', 'Executive summary'], ['kpis', 'Key performance indicators'], ['closeout', 'Close-out']];
+const SECTIONS = [['summary', 'Executive summary'], ['kpis', 'Key performance indicators'], ['closeout', 'Close-out'], ['charts', 'Trend charts'], ['risks', 'High-risk activities'],
+  ['recs', 'Summary and recommendations'], ['photos', 'Attachments'], ['approval', 'Approval']];
 const COLS = [['ref', 'Source / ref'], ['issue', 'Key issue'], ['action', 'Action required'], ['owner', 'Action owner'], ['due', 'Due date'], ['status', 'Status']];
 const HEAD = [['company', 'Company'], ['title', 'Report title'], ['project', 'Project'], ['site', 'Site'], ['issued', 'Date issued'], ['by', 'Prepared by']];
 
@@ -23,16 +26,21 @@ export default function ReportsPage() {
     const load = async () => {
       const found = await supabase.from('weekly_reports').select('*').eq('week_start', week).maybeSingle();
       if (found.error) throw found.error;
-      if (found.data) return found.data;
+      if (found.data) {
+        // reports saved before charts existed get them now
+        if (!found.data.data.charts) found.data.data.charts = await buildCharts(week);
+        return found.data;
+      }
       // a new report: header wording comes from the last report, else the project
-      const [built, last, project] = await Promise.all([
-        buildReport(week),
+      const [built, charts, last, project] = await Promise.all([
+        buildReport(week), buildCharts(week),
         supabase.from('weekly_reports').select('data').order('week_start', { ascending: false }).limit(1),
         supabase.from('projects').select('name, site_name, logo_url').limit(1),
       ]);
       const p = project.data?.[0] || {};
       const old = last.data?.[0]?.data;
-      return { data: { ...built, on: old?.on || {},
+      // unfinished recommendations carry forward; remove any that are done
+      return { data: { ...built, charts, recs: old?.recs || [], on: old?.on || {},
         header: { company: '', title: 'Weekly HSE Report', project: p.name || '', site: p.site_name || '', by: '', logo: p.logo_url || '', ...old?.header, issued: nice(iso(new Date())) } } };
     };
     load().then((r) => live && setReport(r)).catch((err) => toast.error('Could not load the report', err.message));
@@ -57,7 +65,8 @@ export default function ReportsPage() {
   async function regenerate() {
     if (!window.confirm('Read the records again? Your edits to the summary, figures and close-out table will be replaced.')) return;
     try {
-      set(await buildReport(week));
+      const [built, charts] = await Promise.all([buildReport(week), buildCharts(week)]);
+      set({ ...built, charts });
     } catch (err) {
       toast.error('Could not refresh', err.message);
     }
@@ -126,6 +135,7 @@ export default function ReportsPage() {
               {!preview && <button type="button" className="no-print" onClick={() => set({ rows: [...data.rows, Object.fromEntries(COLS.map(([k]) => [k, '']))] })}>+ Add row</button>}
             </section>
           )}
+          <MoreSections key={week} data={data} set={set} preview={preview} week={week} on={on} />
         </article>
       )}
     </div>
