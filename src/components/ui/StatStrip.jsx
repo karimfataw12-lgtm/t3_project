@@ -9,7 +9,7 @@ export default function StatStrip({ cards, rows, active, onSelect }) {
         <button type="button" key={card.key} className={active === card.key ? 'stat on' : 'stat'}
           aria-pressed={active === card.key} onClick={() => onSelect(active === card.key ? '' : card.key)}>
           <span>{card.label}</span>
-          <strong>{rows.filter(card.test).length}</strong>
+          <strong>{card.value ? card.value(rows) : rows.filter(card.test).length}</strong>
         </button>
       ))}
     </div>

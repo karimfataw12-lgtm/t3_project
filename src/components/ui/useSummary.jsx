@@ -5,9 +5,9 @@ import MiniDonut from './MiniDonut';
 const inMonth = (r) => r.date?.startsWith(new Date().toLocaleDateString('en-CA').slice(0, 7));
 
 // mini dashboard for a records page: returns what to draw and the rows to list
-export default function useSummary(records, cards, donuts) {
+export default function useSummary(records, cards, donuts, initial = '') {
   const [period, setPeriod] = useState('all');
-  const [filter, setFilter] = useState('');
+  const [filter, setFilter] = useState(initial);
   const scoped = period === 'month' ? records.filter(inMonth) : records;
   const picked = [...cards, ...donuts.flatMap((d) => d.parts)].find((c) => c.key === filter);
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
+import useSummary from '../../components/ui/useSummary';
 import ModuleTabs from '../../components/ui/ModuleTabs';
 import { SOURCES, isOverdue } from './sources';
 import { TABS } from './tabs';
@@ -9,12 +10,26 @@ import useToast from '../../components/ui/useToast';
 import ConfirmModal from '../../components/ui/ConfirmModal';
 import deleteCapa from './deleteCapa';
 
+const stage = (r) => (r.status_counts === 'closed' ? 'closed' : isOverdue(r) ? 'overdue'
+  : r.status_counts === 'progress' ? 'progress' : 'open');
+const CARDS = [
+  { key: 'all', label: 'Total actions', test: () => true },
+  { key: 'unclosed', label: 'Open', test: (r) => r.status_counts !== 'closed' },
+  { key: 'overdue', label: 'Overdue', test: isOverdue },
+  { key: 'rate', label: 'Closure rate', test: (r) => r.status_counts === 'closed',
+    value: (rows) => (rows.length ? `${Math.round((rows.filter((r) => r.status_counts === 'closed').length / rows.length) * 100)}%` : '–') },
+];
+const DONUTS = [
+  { title: 'Source', parts: Object.entries(SOURCES).map(([key, s], i) => (
+    { key: `src-${key}`, label: s.name, color: ['#d32f2f', '#ef6c00', '#1976d2', '#5b7488'][i], test: (r) => r.source_type === key })) },
+  { title: 'Status', parts: [['closed', 'Closed', '#2e7d32'], ['progress', 'In progress', '#1976d2'], ['open', 'Open', '#fbc02d'], ['overdue', 'Overdue', '#d32f2f']]
+    .map(([key, label, color]) => ({ key: `st-${key}`, label, color, test: (r) => stage(r) === key })) },
+];
+
 export default function CapaRegister() {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState('');
   const [params] = useSearchParams();
-  const [status, setStatus] = useState(params.get('status') || 'all');
-  const [source, setSource] = useState('');
 
   useEffect(() => {
     supabase.from('capa_actions').select('*').order('created_at', { ascending: false })
@@ -38,24 +53,15 @@ export default function CapaRegister() {
     setDoomed(null);
   }
 
-  const shown = (rows || []).filter((r) => (!source || r.source_type === source)
-    && (status === 'all' || (status === 'overdue' ? isOverdue(r) : status === 'closed'
-      ? r.status_counts === 'closed' : r.status_counts !== 'closed')));
+  // the period switch works on the date each action was raised
+  const records = (rows || []).map((r) => ({ ...r, date: new Date(r.created_at).toLocaleDateString('en-CA') }));
+  const { summary, shown } = useSummary(records, CARDS, DONUTS, params.get('status') === 'overdue' ? 'overdue' : '');
 
   return (
     <div className="capa">
       <ModuleTabs tabs={TABS} />
       <h1>CAPA register</h1>
-      <div className="capa-filters">
-        <select aria-label="Status filter" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="all">All</option><option value="unclosed">Open and in progress</option><option value="overdue">Overdue</option>
-          <option value="closed">Closed</option>
-        </select>
-        <select aria-label="Source filter" value={source} onChange={(e) => setSource(e.target.value)}>
-          <option value="">All sources</option>
-          {Object.entries(SOURCES).map(([key, s]) => <option key={key} value={key}>{s.name}</option>)}
-        </select>
-      </div>
+      {rows && summary}
       {error ? <p>{error}</p> : !rows ? <p>Loading…</p> : !shown.length ? <p>No actions to show.</p> : (
         <div className="capa-scroll">
           <table>
